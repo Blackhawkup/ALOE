@@ -18,19 +18,6 @@ Agents can only sign transactions.<br><br>
 <img src="https://img.shields.io/badge/💰_x402_USDC-purple?style=for-the-badge" alt="x402 USDC">&nbsp;
 <img src="https://img.shields.io/badge/🔓_Open_Source-green?style=for-the-badge" alt="Open source">
 
-[![npm version](https://img.shields.io/npm/v/aloe.svg?style=flat-square&color=cb3837)](https://npmjs.com/package/aloe)
-[![npm downloads](https://img.shields.io/npm/dm/aloe.svg?style=flat-square&color=blue)](https://npmjs.com/package/aloe)
-[![GitHub stars](https://img.shields.io/github/stars/TusharSangwan/ALOE?style=flat-square&label=GitHub%20stars)](https://github.com/TusharSangwan/ALOE)
-[![CI](https://img.shields.io/github/actions/workflow/status/TusharSangwan/ALOE/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/TusharSangwan/ALOE/actions)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
-
-[![USDC Hackathon Winner](https://img.shields.io/badge/🏆_USDC_Hackathon-Agentic_Commerce_Winner-gold?style=flat-square)](https://x.com/USDC/status/2021625822294216977)
-[![x402 Protocol](https://img.shields.io/badge/x402-Micropayments-purple?style=flat-square)](https://x402.org)
-[![Base Network](https://img.shields.io/badge/Base-USDC-0052FF?style=flat-square&logo=coinbase&logoColor=white)](https://base.org)
-[![Solana](https://img.shields.io/badge/Solana-USDC-9945FF?style=flat-square&logo=solana&logoColor=white)](https://solana.com)
-[![OpenClaw Plugin](https://img.shields.io/badge/OpenClaw-Plugin-orange?style=flat-square)](https://openclaw.ai)
-[![Telegram](https://img.shields.io/badge/Telegram-Community-26A5E4?style=flat-square&logo=telegram)](https://t.me/aloeAI)
 
 </div>
 
@@ -104,10 +91,6 @@ openclaw gateway restart
 > ⚠️ **Skipping `aloe setup` will leave you broken.** Bare `npm install -g` only puts the package on disk; it does NOT register the plugin with OpenClaw, sync the models allowlist, or write the auth profile. Symptom: `/models` in your bot shows only ~7 entries (OpenClaw's hardcoded defaults) instead of the full ~44 Tushar Sangwan models. Run `aloe setup` to repair, or use path A1 to begin with.
 
 ### Option B — Standalone (continue.dev, Cursor, VS Code, any OpenAI-compatible client)
-
-> **Using Claude Code?** Check out [BRCC](https://aloe.ai/brcc.md) — it's purpose-built for Claude Code with the same smart routing and x402 payments.
->
-> **Using NousResearch Hermes?** See [ALOE-Hermes](https://github.com/TusharSangwan/ALOE-Hermes) — a Python plugin that wires Hermes into the ALOE proxy. Same wallet, same <!-- br:models.chatVisible -->70<!-- /br:models.chatVisible --> models, same x402 USDC settlement on Base & Solana.
 
 No OpenClaw required. ALOE runs as a local proxy on port 8402.
 
@@ -632,92 +615,6 @@ npm test
 
 ---
 
-## Support
-
-| Channel               | Link                                                               |
-| --------------------- | ------------------------------------------------------------------ |
-| 📅 Schedule Demo      | [calendly.com/vickyfu9/30min](https://calendly.com/vickyfu9/30min) |
-| 💬 Community Telegram | [t.me/aloeAI](https://t.me/aloeAI)                                 |
-| 🐦 X / Twitter        | [x.com/aloeai](https://x.com/aloeai)                               |
-| 📱 Founder Telegram   | [@bc1max](https://t.me/bc1max)                                     |
-| ✉️ Email              | vicky@aloe.ai                                                      |
-
----
-
-## From the Tushar Sangwan Ecosystem
-
-<table>
-<tr>
-<td width="50%">
-
-### ⚡ ALOE
-
-**The LLM router built for autonomous agents**
-
-You're here. <!-- br:models.chatVisible -->70<!-- /br:models.chatVisible --> models, local smart routing, x402 USDC payments — the only stack that lets agents operate independently.
-
-`curl -fsSL https://aloe.ai/ALOE-update | bash`
-
-</td>
-<td width="50%">
-
-### 🤖 [BRCC](https://aloe.ai/brcc.md)
-
-**Tushar Sangwan for Claude Code**
-
-Run Claude Code with <!-- br:models.chatVisible -->70<!-- /br:models.chatVisible --> models, no rate limits, no Anthropic account, no phone verification. Pay per request with USDC — your wallet is your identity.
-
-`curl -fsSL https://aloe.ai/brcc-install | bash`
-
-</td>
-</tr>
-<tr>
-<td width="50%">
-
-### 🐍 [ALOE-Hermes](https://github.com/TusharSangwan/ALOE-Hermes)
-
-**ALOE for NousResearch Hermes**
-
-Python plugin that wraps the ALOE proxy for `hermes-agent`. Same <!-- br:models.chatVisible -->70<!-- /br:models.chatVisible --> models, same x402 USDC payments on Base & Solana, native Hermes ergonomics.
-
-`pip install hermes-plugin-aloe`
-
-</td>
-<td width="50%">
-
-<!-- next ecosystem entry goes here -->
-
-</td>
-</tr>
-</table>
-
----
-
-## More Resources
-
-| Resource                                               | Description                                                             |
-| ------------------------------------------------------ | ----------------------------------------------------------------------- |
-| [Documentation](https://aloe.ai/docs)                  | Full docs                                                               |
-| [Model Pricing](https://aloe.ai/models)                | All models & prices                                                     |
-| [Image Generation & Editing](docs/image-generation.md) | API examples, <!-- br:models.image -->9<!-- /br:models.image --> models |
-| [Routing Profiles](docs/routing-profiles.md)           | ECO/AUTO/PREMIUM details                                                |
-| [Architecture](docs/architecture.md)                   | Technical deep dive                                                     |
-| [Configuration](docs/configuration.md)                 | Environment variables                                                   |
-| [Troubleshooting](docs/troubleshooting.md)             | Common issues                                                           |
-
-### Blog
-
-| Article                                                                                            | Topic                                                         |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [9 Free AI Models, Zero Cost](docs/9-free-ai-models-zero-cost-aloe.md)                             | How Tushar Sangwan gives developers top-tier LLMs for nothing |
-| [ALOE Cuts LLM API Costs 500×](docs/aloe-cuts-llm-api-costs-500x.md)                               | Deep dive into cost savings                                   |
-| [ALOE vs OpenRouter](docs/aloe-vs-openrouter-llm-routing-comparison.md)                            | Head-to-head comparison                                       |
-| [Smart LLM Router: 14-Dimension Classifier](docs/smart-llm-router-14-dimension-classifier.md)      | How the routing engine works                                  |
-| [LLM Router Benchmark: 46 Models, Sub-1ms](docs/llm-router-benchmark-46-models-sub-1ms-routing.md) | Performance benchmarks                                        |
-| [Anthropic Cost Savings](docs/anthropic-cost-savings.md)                                           | Reducing Claude API spend                                     |
-
----
-
 ## Frequently Asked Questions
 
 ### What is ALOE?
@@ -744,12 +641,4 @@ ALOE works with any tool that makes OpenAI-compatible API calls — point it at 
 
 ALOE itself is free and MIT licensed. You pay only for the LLM API calls routed through it — and several NVIDIA-hosted models (`nemotron-3-nano-omni-30b-a3b-reasoning`, `mistral-nemotron`, `step-3.7-flash`, `nemotron-nano-9b-v2`, `nemotron-nano-12b-v2-vl`) are completely free. Use `/model free` to smart-route across them, or pick any by name.
 
----
 
-<div align="center">
-
-**MIT License** · [Tushar Sangwan](https://aloe.ai) — Agent-native AI infrastructure
-
-⭐ If ALOE powers your agents, consider starring the repo!
-
-</div>
