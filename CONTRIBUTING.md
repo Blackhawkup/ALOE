@@ -42,7 +42,3 @@ npm run test:docker:integration    # Integration tests
 2. Create a feature branch
 3. Run full test suite
 4. Submit PR with clear description
-
-## License
-
-MIT
