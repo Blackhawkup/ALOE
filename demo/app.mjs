@@ -157,18 +157,17 @@ export function createDemoApp(options = {}) {
         const models = indexMod.BLOCKRUN_MODELS || [];
         const modelById = new Map(models.map((m) => [m.id, m]));
         const modelPricing = new Map();
-        const modelCapabilities = new Map();
+        const modelCapabilities = {};
 
         for (const m of models) {
           modelPricing.set(m.id, { inputPrice: m.inputPrice, outputPrice: m.outputPrice });
-          modelCapabilities.set(m.id, {
+          modelCapabilities[m.id] = {
             contextWindow: m.contextWindow,
-            maxOutput: m.maxOutput,
-            reasoning: Boolean(m.reasoning),
-            vision: Boolean(m.vision),
-            agentic: Boolean(m.agentic),
-            toolCalling: Boolean(m.toolCalling),
-          });
+            maxOutputTokens: m.maxOutput,
+            supportsVision: Boolean(m.vision),
+            supportsTools: Boolean(m.toolCalling),
+            supportsReasoning: Boolean(m.reasoning),
+          };
         }
 
         return {

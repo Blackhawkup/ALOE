@@ -960,7 +960,7 @@
               <select id="explicit-model" class="select mono"></select>
             </div>
 
-            <div class="grid-3">
+            <div class="grid-2">
               <div class="field">
                 <label for="exec-mode">Execution Path</label>
                 <select id="exec-mode" class="select" onchange="persistPolicyFromQuickBar()">
@@ -969,6 +969,16 @@
                   <option value="byok_only">BYOK Keys Only</option>
                 </select>
               </div>
+              <div class="field">
+                <label for="wb-strategy">Router Strategy</label>
+                <select id="wb-strategy" class="select" onchange="persistPolicyFromQuickBar()">
+                  <option value="portfolio">portfolio (cost + quality)</option>
+                  <option value="rules">rules (strict tier table)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2">
               <div class="field">
                 <label for="max-tokens">Max Tokens</label>
                 <input
@@ -1012,13 +1022,13 @@
                     Simple chat
                   </button>
                   <button type="button" class="link-btn" onclick="setPreset('code')">
-                    Rust code
+                    TypeScript code
+                  </button>
+                  <button type="button" class="link-btn" onclick="setPreset('complex')">
+                    Distributed system
                   </button>
                   <button type="button" class="link-btn" onclick="setPreset('reasoning')">
                     Math proof
-                  </button>
-                  <button type="button" class="link-btn" onclick="setPreset('summary')">
-                    Architecture
                   </button>
                 </div>
               </div>
@@ -1443,16 +1453,16 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
       function setPreset(kind) {
         const box = document.getElementById("prompt");
         if (kind === "simple") {
-          box.value = "Hi! Give me a 1-sentence fun fact about ocean tides.";
+          box.value = "What is the capital of France?";
         } else if (kind === "code") {
           box.value =
-            "Implement a lock-free concurrent ring buffer in Rust with acquire/release memory ordering and unit tests.";
+            "Write a TypeScript class LRUCache with async get(key) and put(key, value) function methods, TTL eviction, and unit tests.";
+        } else if (kind === "complex") {
+          box.value =
+            "1. Design a multi-region distributed payment ledger architecture with PostgreSQL partitioning, Kafka outbox pattern, and idempotency keys.\n2. Write the TypeScript class PaymentLedger with async transfer(), rollback(), and reconcile() functions.\n3. First analyze split-brain and clock-skew failure modes, then detail step by step recovery invariants and dead-letter replay.";
         } else if (kind === "reasoning") {
           box.value =
-            "Prove step by step using mathematical induction that the sum of the first n odd positive integers equals n^2, and verify edge cases.";
-        } else if (kind === "summary") {
-          box.value =
-            "Compare REST, GraphQL, and gRPC in a concise markdown table covering latency, schema typing, and browser support.";
+            "Prove step by step using mathematical induction that the sum of the first n odd positive integers equals n^2, and derive the formal invariant.";
         }
       }
 
@@ -1465,6 +1475,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
       function syncPolicyInputs() {
         const policy = loadPolicy();
         document.getElementById("exec-mode").value = policy.executionMode;
+        document.getElementById("wb-strategy").value = policy.strategy;
         document.getElementById("cfg-strategy").value = policy.strategy;
         document.getElementById("cfg-mode").value = policy.executionMode;
         document.getElementById("cfg-cache").value = String(policy.cacheEnabled !== false);
@@ -1476,6 +1487,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
       function persistPolicyFromQuickBar() {
         const policy = loadPolicy();
         policy.executionMode = document.getElementById("exec-mode").value;
+        policy.strategy = document.getElementById("wb-strategy").value;
         savePolicy(policy);
         syncPolicyInputs();
       }
@@ -1790,7 +1802,10 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
         badge.className = "status-pill " + (data.ok ? "ok" : "err");
         badge.innerText = data.ok ? `HTTP ${httpStatus}` : `HTTP ${httpStatus} ERROR`;
 
-        document.getElementById("res-model").innerText = data.routing?.model || "-";
+        const routed = data.routing?.routedModel;
+        const served = data.routing?.model || "-";
+        document.getElementById("res-model").innerText =
+          routed && routed !== served ? `${routed} → ${served}` : served;
         document.getElementById("res-tier").innerText =
           `${data.routing?.tier || "-"} (${data.routing?.confidence ?? "-"})`;
         document.getElementById("res-exec").innerText = data.routing?.executionPath || "-";
