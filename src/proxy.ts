@@ -105,8 +105,8 @@ import {
 } from "./response-store.js";
 import { isSharePreset, transform } from "./share-formatters.js";
 
-const BLOCKRUN_API = "https://aloe.ai/api";
-const BLOCKRUN_SOLANA_API = "https://sol.aloe.ai/api";
+const BLOCKRUN_API = "https://blockrun.ai/api";
+const BLOCKRUN_SOLANA_API = "https://sol.blockrun.ai/api";
 const IMAGE_DIR = join(homedir(), ".openclaw", "aloe", "images");
 const AUDIO_DIR = join(homedir(), ".openclaw", "aloe", "audio");
 const VIDEO_DIR = join(homedir(), ".openclaw", "aloe", "videos");
@@ -159,6 +159,11 @@ function pickFreeModel(excludeList?: Set<string>): string | undefined {
     if (!excludeList?.has(m)) return m;
   }
   return undefined; // all free models excluded
+}
+
+/** Return all available free models not in excludeList, preserving priority order. */
+function pickFreeModels(excludeList?: Set<string>): string[] {
+  return [...FREE_MODELS].filter((m) => !excludeList?.has(m));
 }
 // Keep backward-compat constant for places that don't have excludeList in scope
 const FREE_MODEL = "free/gpt-oss-120b";
@@ -439,18 +444,32 @@ export type ErrorCategory =
  * Returns null if the status+body is not a provider-side issue worth retrying.
  */
 export function categorizeError(status: number, body: string): ErrorCategory | null {
+  // 1. Explicit body-based matching that categorizes correctly regardless of status
+  if (
+    /payment.*verification.*failed|payment.*settlement.*failed|insufficient.*funds|insufficient.*balance|billing|credits|transaction_simulation_failed/i.test(
+      body,
+    )
+  ) {
+    return "payment_error";
+  }
+  if (/plan.*limit|quota.*exceeded|subscription|allowance/i.test(body)) {
+    return "quota_exceeded";
+  }
+  if (/rate.*limit/i.test(body)) {
+    return "rate_limited";
+  }
+
+  // 2. Status code based matching
   if (status === 401) return "auth_failure";
   if (status === 402) return "payment_error";
-  if (status === 403) {
-    if (/plan.*limit|quota.*exceeded|subscription|allowance/i.test(body)) return "quota_exceeded";
-    return "auth_failure"; // generic 403 = forbidden = likely auth issue
-  }
+  if (status === 403) return "auth_failure";
   if (status === 429) return "rate_limited";
   if (status === 529) return "overloaded";
   if (status === 503 && /overload|capacity|too.*many.*request/i.test(body)) return "overloaded";
   if (status >= 500) return "server_error";
+
   if (status === 400 || status === 413) {
-    // Only fallback on content-size or billing patterns; bare 400 = our bug, don't cycle
+    // Only fallback on content-size or provider error patterns; bare 400 = our bug, don't cycle
     if (PROVIDER_ERROR_PATTERNS.some((p) => p.test(body))) return "config_error";
     return null;
   }
@@ -5106,10 +5125,10 @@ async function proxyRequest(
     // to the free model. This avoids 4-5 wasted x402 payment signature attempts.
     // Only applies when balance check actually ran (not when skipBalanceCheck is set).
     if (isFreeModel && routingDecision && !options.skipBalanceCheck) {
-      const freeFallback = pickFreeModel(excludeList) ?? FREE_MODEL;
-      modelsToTry = [freeFallback];
+      const freeChain = prioritizeNonRateLimited(pickFreeModels(excludeList));
+      modelsToTry = freeChain.length > 0 ? freeChain : [FREE_MODEL];
       console.log(
-        `[ALOE] Wallet empty — skipping routing chain, using free model: ${freeFallback}`,
+        `[ALOE] Wallet empty — skipping routing chain, using free model cascade: ${modelsToTry.join(" -> ")}`,
       );
     } else if (routingDecision) {
       const prependStickyExplicitModel = (chain: string[]): string[] => {
@@ -5444,12 +5463,8 @@ async function proxyRequest(
       // paid models, jump straight to free model. No point trying other paid
       // models with the same wallet state.
       // Must be checked BEFORE isProviderError gate: payment settlement failures
-      // may return non-standard HTTP codes that categorizeError doesn't recognize,
-      // causing isProviderError=false and breaking out of the fallback loop.
-      const isPaymentErr =
-        /payment.*verification.*failed|payment.*settlement.*failed|insufficient.*funds|transaction_simulation_failed/i.test(
-          result.errorBody || "",
-        );
+      // may return non-standard HTTP codes, but categorizeError now handles them via body analysis.
+      const isPaymentErr = result.errorCategory === "payment_error";
       if (isPaymentErr && !FREE_MODELS.has(tryModel) && !isLastAttempt) {
         failedAttempts.push({
           ...failedAttempts[failedAttempts.length - 1],

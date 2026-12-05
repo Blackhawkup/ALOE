@@ -9,16 +9,6 @@ Agents can only sign transactions.<br><br>
 <strong>ALOE is the only LLM router that lets agents operate independently.</strong><br><br>
 <em><!-- br:models.free -->5<!-- /br:models.free --> models free, no crypto required. No signup. No API key. No credit card.</em></p>
 
-<br>
-
-<img src="https://img.shields.io/badge/🆓_5_Free_Models-success?style=for-the-badge" alt="5 free models">&nbsp;
-<img src="https://img.shields.io/badge/🤖_Agent--Native-black?style=for-the-badge" alt="Agent native">&nbsp;
-<img src="https://img.shields.io/badge/🔑_Zero_API_Keys-blue?style=for-the-badge" alt="No API keys">&nbsp;
-<img src="https://img.shields.io/badge/⚡_Local_Routing-yellow?style=for-the-badge" alt="Local routing">&nbsp;
-<img src="https://img.shields.io/badge/💰_x402_USDC-purple?style=for-the-badge" alt="x402 USDC">&nbsp;
-<img src="https://img.shields.io/badge/🔓_Open_Source-green?style=for-the-badge" alt="Open source">
-
-
 </div>
 
 > **ALOE** is an open-source smart LLM router that reduces AI API costs by up to <!-- br:savings.autoVsBaselinePct -->88<!-- /br:savings.autoVsBaselinePct -->%. It analyzes each request across <!-- br:aloe.dimensions -->15<!-- /br:aloe.dimensions --> dimensions and routes to the cheapest capable model in under 1ms, entirely locally. ALOE is the only LLM router built for autonomous AI agents — it uses wallet signatures for authentication (no API keys) and USDC micropayments via the x402 protocol (no credit cards). <!-- br:models.chatVisible -->70<!-- /br:models.chatVisible --> models from OpenAI, Anthropic, Google, xAI, DeepSeek, and more. MIT licensed.
@@ -171,14 +161,12 @@ response = client.chat.completions.create(model="aloe/auto", messages=[...])
 
 Choose your routing strategy with `/model <profile>`:
 
-| Profile       | Strategy           | Savings                                                                                                                                                                                                                                                                                          | Best For             |
-| ------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
-| `/model free` | Free NVIDIA models | **100%**                                                                                                                                                                                                                                                                                         | $0 balance, learning |
-| `/model auto` | Balanced (default) | † Withheld from `/v1/models` — the router still calls it by direct ID, but you will not find it on the public pricing page. See [savings-mix.json](https://github.com/TusharSangwan/aloe/blob/main/src/brand/savings-mix.json), which prices the published savings claim on visible models only. |
-
-**<!-- br:savings.autoVsBaselinePct -->88<!-- /br:savings.autoVsBaselinePct -->%** | General use |
-| `/model eco` | Cheapest possible | **<!-- br:savings.ecoVsBaselinePct -->98<!-- /br:savings.ecoVsBaselinePct -->%** | Maximum savings |
-| `/model premium` | Best quality | 0% | Mission-critical |
+| Profile          | Strategy           | Savings                                                                            | Best For             |
+| ---------------- | ------------------ | ---------------------------------------------------------------------------------- | -------------------- |
+| `/model free`    | Free NVIDIA models | **100%**                                                                           | $0 balance, learning |
+| `/model auto`    | Balanced (default) | **<!-- br:savings.autoVsBaselinePct -->88<!-- /br:savings.autoVsBaselinePct -->%** | General use          |
+| `/model eco`     | Cheapest possible  | **<!-- br:savings.ecoVsBaselinePct -->98<!-- /br:savings.ecoVsBaselinePct -->%**   | Maximum savings      |
+| `/model premium` | Best quality       | 0%                                                                                 | Mission-critical     |
 
 **Shortcuts:** `/model grok`, `/model br-sonnet`, `/model gpt5`, `/model o3`
 
@@ -202,13 +190,6 @@ Request → Weighted Scorer → Tier → Best Model → Response
 | REASONING | grok-4-1-fast-reasoning † ($0.20/$0.50) | grok-4-1-fast-reasoning † ($0.20/$0.50) | claude-sonnet-4.6 ($3/$15)   |
 
 **<!-- br:savings.autoVsBaselinePct -->88<!-- /br:savings.autoVsBaselinePct -->% cheaper than pinning Claude Opus 5** for the same traffic, on `auto`; **<!-- br:savings.ecoVsBaselinePct -->98<!-- /br:savings.ecoVsBaselinePct -->%** on `eco`.
-
-Not an "up to" figure. The baseline, the workload mix and the token ratio are
-published in [`savings-mix.json`](https://github.com/TusharSangwan/aloe/blob/main/src/brand/savings-mix.json),
-priced against the live catalog, so anyone can recompute it and get the same
-answer. Models withheld from `/v1/models` are excluded from the mix — pricing a
-public claim on a model you cannot look up is not defensible — which makes the
-number conservative.
 
 ---
 
@@ -265,7 +246,7 @@ Seedance is **token-priced upstream** at ~20,256 tokens/sec — the aloe videos 
 
 ### BytePlus RealFace (Seedance 2.0 only)
 
-For real-person character consistency across frames, pass `real_face_asset_id` (format `ta_xxxxxxxx`) on **2.0 Fast** or **2.0 Pro**. Asset IDs come from token360's Asset UI after H5 face verification — see aloe's [/docs/video/real-person-ip](https://aloe.ai/docs/video/real-person-ip) for the enrollment walkthrough. Cannot be combined with `image_url` (both seed the first frame — pick one). Pricing is unchanged.
+For real-person character consistency across frames, pass `real_face_asset_id` (format `ta_xxxxxxxx`) on **2.0 Fast** or **2.0 Pro**. Asset IDs come from token360's Asset UI after H5 face verification. Cannot be combined with `image_url` (both seed the first frame — pick one). Pricing is unchanged.
 
 ```bash
 curl -X POST http://localhost:8402/v1/videos/generations \
@@ -369,8 +350,6 @@ curl -X POST 'http://localhost:8402/v1/surf/onchain/sql' \
   -H 'content-type: application/json' \
   -d '{"sql":"SELECT count() FROM ethereum.transactions WHERE block_timestamp >= now() - INTERVAL 1 HOUR"}'
 ```
-
-No Surf account, no API key — settles directly to Surf's Base treasury in USDC via the same wallet as LLM calls. Full endpoint reference: [`skills/surf/SKILL.md`](skills/surf/SKILL.md). Upstream marketplace: <https://aloe.ai/marketplace/surf>.
 
 ---
 
@@ -503,7 +482,6 @@ USDC stays in your wallet until spent — non-custodial. Price is visible in the
 - **Base (EVM):** Send USDC on Base to your EVM address
 - **Solana:** Send USDC on Solana to your Solana address
 - **Coinbase/CEX:** Withdraw USDC to either network
-- **Credit card:** Reach out to [@bc1max on Telegram](https://t.me/bc1max)
 
 ---
 
@@ -535,8 +513,6 @@ For basic usage, no configuration needed. For advanced options:
 | `ALOE_DISABLED`       | `false`                               | Disable smart routing                                      |
 | `ALOE_DEBUG_HEADERS`  | `on`                                  | Set to `off` to suppress `x-aloe-*` debug response headers |
 | `ALOE_SOLANA_RPC_URL` | `https://api.mainnet-beta.solana.com` | Solana RPC endpoint                                        |
-
-**Full reference:** [docs/configuration.md](docs/configuration.md)
 
 ### Model Exclusion
 
@@ -623,7 +599,7 @@ ALOE is an open-source (MIT licensed) smart LLM router built for autonomous AI a
 
 ### How much can ALOE save on LLM costs?
 
-On the `auto` profile ALOE costs <!-- br:savings.autoVsBaselinePct -->88<!-- /br:savings.autoVsBaselinePct -->% less than pinning Claude Opus 5 for every request, and <!-- br:savings.ecoVsBaselinePct -->98<!-- /br:savings.ecoVsBaselinePct -->% less on `eco`. That is computed from a published workload mix rather than estimated — see [savings-mix.json](https://github.com/TusharSangwan/aloe/blob/main/src/brand/savings-mix.json) for the baseline and assumptions. Actual savings depend on your workload — simple queries are routed to free models ($0/request), while complex tasks get premium models.
+On the `auto` profile ALOE costs <!-- br:savings.autoVsBaselinePct -->88<!-- /br:savings.autoVsBaselinePct -->% less than pinning Claude Opus 5 for every request, and <!-- br:savings.ecoVsBaselinePct -->98<!-- /br:savings.ecoVsBaselinePct -->% less on `eco`. Actual savings depend on your workload — simple queries are routed to free models ($0/request), while complex tasks get premium models.
 
 ### How does ALOE compare to OpenRouter?
 
@@ -640,5 +616,3 @@ ALOE works with any tool that makes OpenAI-compatible API calls — point it at 
 ### Is ALOE free?
 
 ALOE itself is free and MIT licensed. You pay only for the LLM API calls routed through it — and several NVIDIA-hosted models (`nemotron-3-nano-omni-30b-a3b-reasoning`, `mistral-nemotron`, `step-3.7-flash`, `nemotron-nano-9b-v2`, `nemotron-nano-12b-v2-vl`) are completely free. Use `/model free` to smart-route across them, or pick any by name.
-
-

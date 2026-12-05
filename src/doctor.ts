@@ -200,7 +200,7 @@ async function collectNetworkInfo(): Promise<NetworkInfo> {
   let aloeLatency: number | null = null;
   try {
     const start = Date.now();
-    const response = await fetch("https://aloe.ai/api/v1/models", {
+    const response = await fetch("https://blockrun.ai/api/v1/models", {
       method: "GET",
       signal: AbortSignal.timeout(10000),
     });
@@ -433,8 +433,8 @@ async function analyzeWithAI(
     const paymentFetch = wrapFetchWithPayment(fetch, x402);
     const apiUrl =
       paymentChain === "solana"
-        ? "https://sol.aloe.ai/api/v1/chat/completions"
-        : "https://aloe.ai/api/v1/chat/completions";
+        ? "https://sol.blockrun.ai/api/v1/chat/completions"
+        : "https://blockrun.ai/api/v1/chat/completions";
 
     const response = await paymentFetch(apiUrl, {
       method: "POST",

@@ -985,7 +985,7 @@ async function main(): Promise<void> {
 
     if (args.partnersTest) {
       console.log("Testing partner endpoints...\n");
-      const apiBase = "https://aloe.ai/api";
+      const apiBase = "https://blockrun.ai/api";
       for (const svc of PARTNER_SERVICES) {
         const url = `${apiBase}/v1${svc.proxyPath}`;
         try {

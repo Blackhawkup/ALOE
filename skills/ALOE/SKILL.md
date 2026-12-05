@@ -131,11 +131,7 @@ ALOE classifies each request into one of four tiers:
 - **COMPLEX** — code generation, multi-step analysis → gemini-3.1-pro ($2/$12)
 - **REASONING** — proofs, formal logic, multi-step math → grok-4-1-fast-reasoning ($0.20/$0.50)
 
-Prices are per 1M input/output tokens, on the default `auto` profile. Per-tier
-savings percentages are deliberately not quoted here: the published figure is
-blended across a stated workload mix, and a per-tier number invites comparing
-it against a baseline nobody wrote down. See
-[savings-mix.json](https://github.com/TusharSangwan/aloe/blob/main/src/brand/savings-mix.json).
+Prices are per 1M input/output tokens, on the default `auto` profile. Actual savings depend on your workload mix — simple requests route to free or low-cost models while complex tasks use higher-capability models.
 
 Rules handle ~~80% of requests in <1ms. Only ambiguous queries hit the LLM classifier (~~$0.00003 per classification).
 

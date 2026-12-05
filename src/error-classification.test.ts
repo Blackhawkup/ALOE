@@ -64,8 +64,8 @@ describe("categorizeError", () => {
     expect(categorizeError(400, "bad request")).toBeNull();
   });
 
-  it("classifies 400 with billing body as config_error", () => {
-    expect(categorizeError(400, "billing issue with account")).toBe("config_error");
-    expect(categorizeError(400, "insufficient balance")).toBe("config_error");
+  it("classifies 400 with billing body as payment_error", () => {
+    expect(categorizeError(400, "billing issue with account")).toBe("payment_error");
+    expect(categorizeError(400, "insufficient balance")).toBe("payment_error");
   });
 });

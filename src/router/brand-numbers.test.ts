@@ -85,24 +85,6 @@ describe("package.json description", () => {
   });
 });
 
-describe("README hero badge", () => {
-  // The free-model count is baked into a shields URL and its alt text. A marker
-  // cannot go inside an HTML attribute without breaking the tag, so this is the
-  // other surface sync-brand-numbers.mjs cannot reach. Assert it instead.
-  const readme = readFileSync("README.md", "utf8");
-  const free = (
-    JSON.parse(readFileSync("brand-numbers.json", "utf8")) as { models: { free: number } }
-  ).models.free;
-
-  it("shows the published free-model count", () => {
-    expect(readme).toContain(`badge/🆓_${free}_Free_Models-success`);
-  });
-
-  it("keeps its alt text in step with the badge", () => {
-    expect(readme).toContain(`alt="${free} free models"`);
-  });
-});
-
 describe("README tier table", () => {
   // The table names one model per tier per profile. It had drifted three cells
   // out of config.ts — eco SIMPLE and both REASONING primaries — and nothing
