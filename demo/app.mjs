@@ -8,6 +8,8 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 const UPSTREAM_BLOCKRUN_API = "https://blockrun.ai/api";
 
+const VIRTUAL_PROFILES = new Set(["auto", "free", "eco", "premium"]);
+
 const FREE_CASCADE = [
   "free/gpt-oss-20b",
   "free/step-3.7-flash",
@@ -479,12 +481,13 @@ export function createDemoApp(options = {}) {
         maskedKey: effectiveKeys.has(p.id) ? maskKey(effectiveKeys.get(p.id)) : null,
       }));
 
+      const realModels = models.filter((m) => !VIRTUAL_PROFILES.has(m.id));
       res.json({
         ok: true,
         runtime: isVercel ? "vercel" : localProxy.running ? "local-proxy" : "serverless",
         proxy: localProxy,
-        modelCount: models.length,
-        freeModelCount: models.filter((m) => m.id.startsWith("free/")).length,
+        modelCount: realModels.length,
+        freeModelCount: realModels.filter((m) => m.id.startsWith("free/")).length,
         providers: keysSummary,
         routingSettings,
         sessionTotals: {
@@ -505,25 +508,27 @@ export function createDemoApp(options = {}) {
     try {
       const { models } = await getAloeModules();
       const effectiveKeys = extractEffectiveKeys(req);
-      const enriched = models.map((m) => {
-        const provider = getProviderForModel(m.id);
-        return {
-          id: m.id,
-          name: m.name,
-          provider,
-          isFree: m.id.startsWith("free/"),
-          inputPrice: m.inputPrice,
-          outputPrice: m.outputPrice,
-          contextWindow: m.contextWindow,
-          maxOutput: m.maxOutput,
-          reasoning: Boolean(m.reasoning),
-          vision: Boolean(m.vision),
-          agentic: Boolean(m.agentic),
-          toolCalling: Boolean(m.toolCalling),
-          byokConfigured: effectiveKeys.has(provider) || effectiveKeys.has("openrouter"),
-          excluded: routingSettings.excludedModels.includes(m.id),
-        };
-      });
+      const enriched = models
+        .filter((m) => !VIRTUAL_PROFILES.has(m.id))
+        .map((m) => {
+          const provider = getProviderForModel(m.id);
+          return {
+            id: m.id,
+            name: m.name,
+            provider,
+            isFree: m.id.startsWith("free/"),
+            inputPrice: m.inputPrice,
+            outputPrice: m.outputPrice,
+            contextWindow: m.contextWindow,
+            maxOutput: m.maxOutput,
+            reasoning: Boolean(m.reasoning),
+            vision: Boolean(m.vision),
+            agentic: Boolean(m.agentic),
+            toolCalling: Boolean(m.toolCalling),
+            byokConfigured: effectiveKeys.has(provider) || effectiveKeys.has("openrouter"),
+            excluded: routingSettings.excludedModels.includes(m.id),
+          };
+        });
       res.json({ ok: true, count: enriched.length, models: enriched });
     } catch (err) {
       res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });

@@ -1,37 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ALOE Console · Adaptive LLM Router</title>
+    <title>ALOE · Router Workbench</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
-        --bg: #09090b;
-        --surface: #101115;
-        --surface-2: #16181e;
-        --surface-3: #1d2028;
-        --border: #23262f;
-        --border-strong: #343846;
-        --text: #f4f4f5;
-        --text-secondary: #a1a1aa;
-        --text-muted: #71717a;
-        --accent: #10b981;
-        --accent-hover: #059669;
-        --accent-tint: rgba(16, 185, 129, 0.12);
-        --amber: #f59e0b;
-        --amber-tint: rgba(245, 158, 11, 0.12);
-        --red: #ef4444;
-        --red-tint: rgba(239, 68, 68, 0.12);
+        --bg: #fafaf9;
+        --surface: #ffffff;
+        --surface-subtle: #f4f4f2;
+        --border: #e4e4e2;
+        --border-strong: #c8c8c4;
+        --ink: #111113;
+        --ink-2: #52525b;
+        --ink-3: #71717a;
+        --accent: #0f766e;
+        --accent-ink: #ffffff;
+        --accent-tint: #f0fdfa;
+        --accent-border: #99f6e4;
+        --warn: #b45309;
+        --warn-tint: #fffbeb;
+        --err: #b91c1c;
+        --err-tint: #fef2f2;
         --sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-        --r-outer: 10px;
-        --r-inner: 6px;
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --r: 4px;
+      }
+
+      html[data-theme="dark"] {
+        --bg: #121316;
+        --surface: #181a1f;
+        --surface-subtle: #1e2027;
+        --border: #2a2d36;
+        --border-strong: #3d424f;
+        --ink: #f4f4f5;
+        --ink-2: #a1a1aa;
+        --ink-3: #71717a;
+        --accent: #14b8a6;
+        --accent-ink: #071917;
+        --accent-tint: rgba(20, 184, 166, 0.12);
+        --accent-border: rgba(20, 184, 166, 0.35);
+        --warn: #fbbf24;
+        --warn-tint: rgba(251, 191, 36, 0.12);
+        --err: #f87171;
+        --err-tint: rgba(248, 113, 113, 0.12);
       }
 
       *,
@@ -43,37 +61,32 @@
       html {
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        color-scheme: dark;
       }
 
       body {
         margin: 0;
         background: var(--bg);
-        color: var(--text);
+        color: var(--ink);
         font-family: var(--sans);
         font-size: 13.5px;
         line-height: 1.5;
         min-height: 100vh;
+        display: flex;
+        flex-direction: column;
       }
 
       h1,
       h2,
       h3 {
-        text-wrap: balance;
         margin: 0;
+        font-weight: 600;
+        text-wrap: balance;
+        letter-spacing: -0.015em;
       }
 
       p {
+        margin: 0;
         text-wrap: pretty;
-      }
-
-      .num {
-        font-variant-numeric: tabular-nums;
-        font-family: var(--mono);
-      }
-
-      .mono {
-        font-family: var(--mono);
       }
 
       button,
@@ -87,301 +100,235 @@
       button:focus-visible,
       input:focus-visible,
       select:focus-visible,
-      textarea:focus-visible {
+      textarea:focus-visible,
+      summary:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
 
-      /* App Shell */
-      .app-shell {
-        display: grid;
-        grid-template-columns: 236px minmax(0, 1fr);
-        min-height: 100vh;
+      .num {
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
       }
 
-      /* Sidebar */
-      .sidebar {
-        background: var(--surface);
-        border-right: 1px solid var(--border);
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding: 16px 12px;
-        position: sticky;
-        top: 0;
-        height: 100vh;
-      }
-
-      .brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 4px 8px 16px;
-        border-bottom: 1px solid var(--border);
-        margin-bottom: 14px;
-      }
-
-      .brand-mark {
-        width: 30px;
-        height: 30px;
-        border-radius: 7px;
-        background: var(--accent-tint);
-        border: 1px solid rgba(16, 185, 129, 0.35);
-        display: grid;
-        place-items: center;
-        color: var(--accent);
-        flex-shrink: 0;
-      }
-
-      .brand-title {
-        font-size: 14px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        line-height: 1.2;
-      }
-
-      .brand-sub {
-        font-size: 11px;
-        color: var(--text-muted);
+      .mono {
         font-family: var(--mono);
       }
 
-      .nav-list {
+      /* Top Header Navigation (Swiss Editorial Bar) */
+      .topbar {
+        height: 52px;
+        padding: 0 24px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        min-width: 0;
+      }
+
+      .wordmark {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+      }
+
+      .wordmark-sub {
+        color: var(--ink-3);
+        font-weight: 400;
+        font-size: 13px;
+      }
+
+      .nav-tabs {
+        display: flex;
+        align-items: stretch;
+        height: 52px;
         gap: 4px;
       }
 
-      .nav-btn {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        min-height: 40px;
-        padding: 8px 10px;
-        border-radius: var(--r-inner);
-        border: 1px solid transparent;
+      .nav-tab {
         background: transparent;
-        color: var(--text-secondary);
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 0 12px;
         font-size: 13px;
         font-weight: 500;
-        text-align: left;
+        color: var(--ink-2);
         cursor: pointer;
-        transition-property: background-color, border-color, color, transform;
+        white-space: nowrap;
+        transition-property: color, border-color;
         transition-duration: 150ms;
         transition-timing-function: ease-out;
       }
 
-      .nav-btn:hover {
-        background: var(--surface-2);
-        color: var(--text);
+      .nav-tab:hover {
+        color: var(--ink);
       }
 
-      .nav-btn.active {
-        background: var(--surface-2);
-        border-color: var(--border-strong);
-        color: var(--text);
+      .nav-tab.active {
+        color: var(--ink);
+        border-bottom-color: var(--ink);
       }
 
-      .nav-btn.active svg {
-        color: var(--accent);
-      }
-
-      .nav-btn:active {
-        transform: scale(0.98);
-      }
-
-      .sidebar-footer {
-        border-top: 1px solid var(--border);
-        padding-top: 12px;
+      .topbar-right {
         display: flex;
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .sys-row {
-        display: flex;
-        justify-content: space-between;
         align-items: center;
-        font-size: 11.5px;
-        color: var(--text-muted);
-        padding: 2px 6px;
-      }
-
-      .status-dot {
-        display: inline-block;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--accent);
-        margin-right: 6px;
-      }
-
-      .status-dot.warn {
-        background: var(--amber);
-      }
-
-      /* Main Area */
-      .main {
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-      }
-
-      /* Top Telemetry Bar */
-      .telemetry-bar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
         gap: 12px;
-        min-height: 54px;
-        padding: 8px 24px;
-        border-bottom: 1px solid var(--border);
-        background: var(--surface);
+        white-space: nowrap;
       }
 
-      .kpi-strip {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 24px;
-      }
-
-      .kpi-item {
-        display: flex;
-        flex-direction: column;
-      }
-
-      .kpi-label {
-        font-size: 10.5px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-muted);
-      }
-
-      .kpi-value {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--text);
-      }
-
-      .kpi-value.emerald {
-        color: var(--accent);
-      }
-
-      .topbar-actions {
-        display: flex;
+      .runtime-readout {
+        font-size: 12px;
+        font-family: var(--mono);
+        color: var(--ink-2);
+        display: inline-flex;
         align-items: center;
         gap: 8px;
       }
 
-      /* Workspace Content */
-      .workspace {
-        padding: 20px 24px 36px;
+      .theme-btn {
+        min-height: 32px;
+        padding: 0 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        font-size: 12px;
+        color: var(--ink-2);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition-property: border-color, color, background-color;
+        transition-duration: 150ms;
+        transition-timing-function: ease-out;
+      }
+
+      .theme-btn:hover {
+        border-color: var(--border-strong);
+        color: var(--ink);
+      }
+
+      /* Views */
+      .main-wrap {
         flex: 1;
+        display: flex;
+        flex-direction: column;
       }
 
       .view {
         display: none;
+        flex: 1;
       }
 
       .view.active {
-        display: block;
+        display: flex;
+        flex-direction: column;
       }
 
-      /* Playground Split Layout */
+      /* Workbench Full-Bleed Split */
       .workbench {
+        flex: 1;
         display: grid;
-        grid-template-columns: minmax(340px, 0.92fr) minmax(380px, 1.15fr);
-        border: 1px solid var(--border);
-        border-radius: var(--r-outer);
+        grid-template-columns: minmax(340px, 44%) minmax(0, 56%);
         background: var(--surface);
-        overflow: hidden;
       }
 
-      .pane-left {
-        padding: 18px 20px;
+      .wb-left {
+        padding: 20px 24px;
         border-right: 1px solid var(--border);
         display: flex;
         flex-direction: column;
         gap: 14px;
+        background: var(--bg);
       }
 
-      .pane-right {
-        padding: 18px 20px;
-        background: #0c0d11;
+      .wb-right {
+        padding: 20px 28px;
         display: flex;
         flex-direction: column;
         gap: 16px;
+        background: var(--surface);
       }
 
-      .pane-header {
+      .section-kicker {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--ink-3);
+      }
+
+      .row-between {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
       }
 
-      .pane-title {
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-secondary);
-      }
-
-      /* Segmented Profile Control (concentric radius) */
-      .segmented {
+      /* Flat Segmented Profile Switcher */
+      .profile-bar {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 4px;
-        padding: 4px;
-        background: var(--bg);
         border: 1px solid var(--border);
-        border-radius: var(--r-outer);
+        border-radius: var(--r);
+        background: var(--surface);
+        overflow: hidden;
       }
 
-      .seg-btn {
-        min-height: 32px;
-        border: 1px solid transparent;
-        border-radius: var(--r-inner);
+      .profile-btn {
+        min-height: 36px;
+        border: none;
+        border-right: 1px solid var(--border);
         background: transparent;
-        color: var(--text-secondary);
+        font-family: var(--mono);
         font-size: 12px;
         font-weight: 500;
-        font-family: var(--mono);
+        color: var(--ink-2);
         cursor: pointer;
-        transition-property: background-color, border-color, color, transform;
+        transition-property: background-color, color;
         transition-duration: 150ms;
         transition-timing-function: ease-out;
       }
 
-      .seg-btn:hover {
-        color: var(--text);
+      .profile-btn:last-child {
+        border-right: none;
       }
 
-      .seg-btn.active {
-        background: var(--surface-3);
-        border-color: var(--border-strong);
-        color: var(--accent);
+      .profile-btn:hover {
+        background: var(--surface-subtle);
+        color: var(--ink);
       }
 
-      .seg-btn:active {
-        transform: scale(0.97);
+      .profile-btn.active {
+        background: var(--ink);
+        color: var(--surface);
       }
 
-      /* Form Controls */
-      .field-row-2 {
+      /* Controls */
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1.35fr 0.85fr 0.8fr;
+        gap: 10px;
+      }
+
+      .grid-2 {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 10px;
-      }
-
-      .field-row-3 {
-        display: grid;
-        grid-template-columns: 1.2fr 0.9fr 0.9fr;
-        gap: 10px;
+        gap: 12px;
       }
 
       .field {
@@ -392,8 +339,8 @@
         display: block;
         font-size: 11.5px;
         font-weight: 500;
-        color: var(--text-secondary);
-        margin-bottom: 5px;
+        color: var(--ink-2);
+        margin-bottom: 4px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -403,26 +350,27 @@
       .select,
       .textarea {
         width: 100%;
-        background: var(--bg);
+        background: var(--surface);
         border: 1px solid var(--border);
-        border-radius: var(--r-inner);
-        padding: 8px 10px;
+        border-radius: var(--r);
+        padding: 7px 10px;
         font-size: 13px;
-        color: var(--text);
-        transition-property: border-color, background-color;
+        color: var(--ink);
+        transition-property: border-color;
         transition-duration: 150ms;
         transition-timing-function: ease-out;
       }
 
       .input,
       .select {
-        min-height: 38px;
+        min-height: 36px;
       }
 
       .textarea {
-        min-height: 128px;
+        min-height: 156px;
         resize: vertical;
-        line-height: 1.55;
+        line-height: 1.6;
+        padding: 10px 12px;
       }
 
       .input:hover,
@@ -434,421 +382,440 @@
       .input:focus,
       .select:focus,
       .textarea:focus {
-        border-color: var(--accent);
+        border-color: var(--ink);
         outline: none;
       }
 
-      /* Presets */
-      .preset-row {
+      .preset-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 8px;
+        gap: 12px;
+        align-items: center;
       }
 
-      .chip {
-        min-height: 28px;
-        padding: 3px 10px;
-        border-radius: 5px;
-        border: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--text-secondary);
-        font-size: 11.5px;
+      .link-btn {
+        background: none;
+        border: none;
+        padding: 2px 0;
+        font-size: 12px;
+        color: var(--ink-2);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--border-strong);
         cursor: pointer;
-        transition-property: border-color, color, background-color, transform;
+        transition-property: color, text-decoration-color;
         transition-duration: 150ms;
-        transition-timing-function: ease-out;
       }
 
-      .chip:hover {
-        border-color: var(--border-strong);
-        color: var(--text);
+      .link-btn:hover {
+        color: var(--ink);
+        text-decoration-color: var(--ink);
       }
 
-      .chip:active {
-        transform: scale(0.97);
+      .wb-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-top: 4px;
       }
 
-      /* Buttons */
-      .btn-primary {
-        min-height: 40px;
-        padding: 9px 16px;
-        border-radius: var(--r-inner);
-        border: 1px solid rgba(16, 185, 129, 0.4);
-        background: var(--accent);
-        color: #04150e;
-        font-weight: 600;
+      .check-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--ink-2);
+        cursor: pointer;
+      }
+
+      .check-label input {
+        width: 15px;
+        height: 15px;
+        accent-color: var(--ink);
+        cursor: pointer;
+      }
+
+      .btn-run {
+        min-height: 38px;
+        padding: 0 18px;
+        border-radius: var(--r);
+        border: 1px solid var(--ink);
+        background: var(--ink);
+        color: var(--surface);
+        font-weight: 500;
         font-size: 13px;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
-        justify-content: center;
         gap: 8px;
-        transition-property: background-color, transform, opacity;
+        transition-property: opacity, transform;
         transition-duration: 150ms;
         transition-timing-function: ease-out;
       }
 
-      .btn-primary:hover {
-        background: #14c98d;
+      .btn-run:hover {
+        opacity: 0.9;
       }
 
-      .btn-primary:active {
+      .btn-run:active {
         transform: scale(0.98);
       }
 
-      .btn-primary:disabled {
-        opacity: 0.55;
+      .btn-run:disabled {
+        opacity: 0.45;
         cursor: not-allowed;
         transform: none;
       }
 
-      .btn-ghost {
-        min-height: 34px;
-        padding: 6px 11px;
-        border-radius: var(--r-inner);
+      .btn-outline {
+        min-height: 32px;
+        padding: 0 11px;
+        border-radius: var(--r);
         border: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--text-secondary);
+        background: var(--surface);
+        color: var(--ink-2);
         font-size: 12px;
         font-weight: 500;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        transition-property: border-color, color, background-color, transform;
+        transition-property: border-color, color, transform;
         transition-duration: 150ms;
         transition-timing-function: ease-out;
       }
 
-      .btn-ghost:hover {
+      .btn-outline:hover {
         border-color: var(--border-strong);
-        color: var(--text);
+        color: var(--ink);
       }
 
-      .btn-ghost:active {
-        transform: scale(0.97);
+      .btn-outline:active {
+        transform: scale(0.98);
       }
 
       .btn-danger {
-        min-height: 36px;
-        padding: 6px 10px;
-        border-radius: var(--r-inner);
-        border: 1px solid rgba(239, 68, 68, 0.35);
-        background: var(--red-tint);
-        color: #fca5a5;
+        min-height: 32px;
+        padding: 0 10px;
+        border-radius: var(--r);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--err);
         font-size: 12px;
         cursor: pointer;
-        transition-property: background-color, transform;
-        transition-duration: 150ms;
-        transition-timing-function: ease-out;
       }
 
-      .btn-danger:active {
-        transform: scale(0.97);
+      .btn-danger:hover {
+        background: var(--err-tint);
+        border-color: var(--err);
       }
 
-      .toggle-line {
+      /* Inspector Header & Spec Table */
+      .result-header {
         display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        color: var(--text-secondary);
-        cursor: pointer;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
       }
 
-      .toggle-line input {
-        accent-color: var(--accent);
-        width: 15px;
-        height: 15px;
-        cursor: pointer;
+      .served-model-title {
+        font-family: var(--mono);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink);
       }
 
-      /* Tags / Status Pills */
-      .tag {
+      .status-pill {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
         padding: 2px 8px;
-        border-radius: 5px;
-        font-size: 11px;
+        border-radius: var(--r);
         font-family: var(--mono);
+        font-size: 11px;
         font-weight: 500;
         white-space: nowrap;
         border: 1px solid var(--border);
-        background: var(--surface-2);
-        color: var(--text-secondary);
+        background: var(--surface-subtle);
+        color: var(--ink-2);
       }
 
-      .tag.ok {
-        border-color: rgba(16, 185, 129, 0.35);
+      .status-pill.ok {
         background: var(--accent-tint);
-        color: #6ee7b7;
+        border-color: var(--accent-border);
+        color: var(--accent);
       }
 
-      .tag.warn {
-        border-color: rgba(245, 158, 11, 0.35);
-        background: var(--amber-tint);
-        color: #fcd34d;
+      .status-pill.warn {
+        background: var(--warn-tint);
+        color: var(--warn);
       }
 
-      .tag.err {
-        border-color: rgba(239, 68, 68, 0.35);
-        background: var(--red-tint);
-        color: #fca5a5;
+      .status-pill.err {
+        background: var(--err-tint);
+        color: var(--err);
       }
 
-      /* Pipeline Strip */
-      .pipeline {
+      .spec-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        border: 1px solid var(--border);
-        border-radius: var(--r-inner);
-        background: var(--surface);
-        overflow: hidden;
-      }
-
-      .pipe-step {
-        padding: 9px 11px;
-        border-right: 1px solid var(--border);
-        min-width: 0;
-      }
-
-      .pipe-step:last-child {
-        border-right: none;
-      }
-
-      .pipe-k {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--text-muted);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .pipe-v {
-        font-size: 12px;
-        font-family: var(--mono);
-        color: var(--text);
-        margin-top: 2px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      /* Hairline Ledger Table for Tokens & Cost */
-      .ledger {
-        width: 100%;
-        border-collapse: collapse;
-        border: 1px solid var(--border);
-        border-radius: var(--r-inner);
-        overflow: hidden;
-        background: var(--surface);
-      }
-
-      .ledger th,
-      .ledger td {
-        padding: 8px 11px;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        border-top: 1px solid var(--border);
         border-bottom: 1px solid var(--border);
+      }
+
+      .spec-cell {
+        padding: 10px 10px 10px 0;
         border-right: 1px solid var(--border);
-        text-align: left;
+        padding-left: 10px;
       }
 
-      .ledger tr:last-child td {
-        border-bottom: none;
+      .spec-cell:first-child {
+        padding-left: 0;
       }
 
-      .ledger th:last-child,
-      .ledger td:last-child {
+      .spec-cell:last-child {
         border-right: none;
       }
 
-      .ledger th {
+      .spec-k {
         font-size: 10.5px;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        color: var(--text-muted);
-        background: var(--surface-2);
+        color: var(--ink-3);
+        white-space: nowrap;
+      }
+
+      .spec-v {
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 2px;
+        white-space: nowrap;
+      }
+
+      .spec-v.positive {
+        color: var(--accent);
+      }
+
+      .sub-telemetry {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 11.5px;
+        font-family: var(--mono);
+        color: var(--ink-3);
+      }
+
+      .sub-telemetry strong {
+        color: var(--ink-2);
         font-weight: 500;
       }
 
-      .ledger td {
-        font-size: 12.5px;
-      }
-
-      /* Response Box */
-      .output-box {
-        border: 1px solid var(--border);
-        border-radius: var(--r-inner);
-        background: var(--bg);
-        padding: 14px;
-        min-height: 150px;
-        max-height: 300px;
-        overflow-y: auto;
+      .completion-body {
+        font-size: 14px;
+        line-height: 1.65;
+        max-width: 72ch;
         white-space: pre-wrap;
-        font-size: 13.5px;
-        line-height: 1.6;
-        color: var(--text);
+        color: var(--ink);
+        padding: 4px 0 8px;
+        min-height: 110px;
       }
 
-      .telemetry-log {
-        border: 1px solid var(--border);
-        border-radius: var(--r-inner);
-        background: var(--bg);
+      details.trace-box {
+        border-top: 1px solid var(--border);
+        padding-top: 10px;
+      }
+
+      details.trace-box summary {
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-2);
+        user-select: none;
+      }
+
+      details.trace-box summary:hover {
+        color: var(--ink);
+      }
+
+      .trace-pre {
+        margin: 10px 0 0;
         padding: 10px 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
         font-family: var(--mono);
         font-size: 11.5px;
-        color: var(--text-secondary);
+        color: var(--ink-2);
         white-space: pre-wrap;
         word-break: break-word;
       }
 
-      /* Section Panels (Keys / Models / Docs) */
-      .section-panel {
-        border: 1px solid var(--border);
-        border-radius: var(--r-outer);
-        background: var(--surface);
-        padding: 20px;
-        margin-bottom: 16px;
+      /* Skeleton Loader */
+      .skeleton {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        padding: 8px 0;
       }
 
-      .section-head {
+      .skel-line {
+        height: 12px;
+        border-radius: 3px;
+        background: var(--surface-subtle);
+        animation: pulse 1.3s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* Session Footer Bar */
+      .session-footer {
+        margin-top: auto;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 11.5px;
+        color: var(--ink-3);
+        font-family: var(--mono);
+      }
+
+      /* Inner Page Container (Models / Keys / Docs) */
+      .page-container {
+        max-width: 1180px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .page-header {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
-        align-items: flex-start;
+        align-items: flex-end;
         gap: 12px;
-        margin-bottom: 14px;
-      }
-
-      .section-head h2 {
-        font-size: 15px;
-        font-weight: 600;
-      }
-
-      .section-head p {
-        margin: 4px 0 0;
-        font-size: 12.5px;
-        color: var(--text-secondary);
-      }
-
-      .keys-table {
-        width: 100%;
-        border-collapse: collapse;
-      }
-
-      .keys-table th,
-      .keys-table td {
-        padding: 10px 12px;
+        padding-bottom: 16px;
         border-bottom: 1px solid var(--border);
-        text-align: left;
+        margin-bottom: 20px;
       }
 
-      .keys-table th {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--text-muted);
+      .page-header h1 {
+        font-size: 18px;
       }
 
-      .key-controls {
-        display: flex;
-        gap: 8px;
-        align-items: center;
+      .page-header p {
+        font-size: 13px;
+        color: var(--ink-2);
+        margin-top: 3px;
       }
 
-      .data-table-wrap {
+      /* Tables */
+      .table-frame {
         border: 1px solid var(--border);
-        border-radius: var(--r-inner);
+        border-radius: var(--r);
+        background: var(--surface);
         overflow-x: auto;
-        background: var(--bg);
       }
 
-      .data-table {
+      table.clean-table {
         width: 100%;
         border-collapse: collapse;
         font-size: 12.5px;
       }
 
-      .data-table th,
-      .data-table td {
+      .clean-table th,
+      .clean-table td {
         padding: 9px 12px;
         border-bottom: 1px solid var(--border);
         text-align: left;
+        vertical-align: middle;
       }
 
-      .data-table th {
-        background: var(--surface-2);
-        color: var(--text-muted);
+      .clean-table tr:last-child td {
+        border-bottom: none;
+      }
+
+      .clean-table th {
         font-size: 11px;
+        font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
-        position: sticky;
-        top: 0;
+        letter-spacing: 0.05em;
+        color: var(--ink-3);
+        background: var(--surface-subtle);
       }
 
-      .data-table tbody tr:hover {
-        background: rgba(255, 255, 255, 0.02);
-      }
-
-      .code-block {
+      .clean-table tbody tr:hover {
         background: var(--bg);
+      }
+
+      .policy-section {
+        margin-top: 24px;
+        padding: 18px 20px;
         border: 1px solid var(--border);
-        border-radius: var(--r-inner);
+        border-radius: var(--r);
+        background: var(--surface);
+      }
+
+      .code-pre {
+        margin: 0;
         padding: 12px 14px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
         font-family: var(--mono);
         font-size: 12px;
         line-height: 1.55;
-        color: #d4d4d8;
         overflow-x: auto;
         white-space: pre;
       }
 
-      .empty-hint {
-        padding: 36px 16px;
-        text-align: center;
-        color: var(--text-muted);
-        border: 1px dashed var(--border);
-        border-radius: var(--r-inner);
+      .empty-copy {
+        padding: 32px 0;
+        color: var(--ink-3);
+        font-size: 13px;
       }
 
-      /* Responsive */
       @media (max-width: 960px) {
-        .app-shell {
-          grid-template-columns: 1fr;
-        }
-        .sidebar {
+        .topbar {
+          padding: 0 14px;
           height: auto;
-          position: static;
-          border-right: none;
-          border-bottom: 1px solid var(--border);
-          padding: 12px 16px;
+          flex-wrap: wrap;
+          padding-top: 8px;
+          padding-bottom: 8px;
         }
-        .nav-list {
-          flex-direction: row;
+        .nav-tabs {
+          height: 40px;
           overflow-x: auto;
-        }
-        .nav-btn {
-          width: auto;
-          white-space: nowrap;
-        }
-        .sidebar-footer {
-          display: none;
         }
         .workbench {
           grid-template-columns: 1fr;
         }
-        .pane-left {
+        .wb-left {
           border-right: none;
           border-bottom: 1px solid var(--border);
         }
-        .pipeline {
-          grid-template-columns: 1fr 1fr;
+        .spec-grid {
+          grid-template-columns: repeat(3, 1fr);
         }
-        .pipe-step {
+        .spec-cell {
           border-bottom: 1px solid var(--border);
+        }
+        .grid-3,
+        .grid-2 {
+          grid-template-columns: 1fr;
         }
       }
 
@@ -856,596 +823,460 @@
         *,
         *::before,
         *::after {
+          animation-duration: 0.01ms !important;
           transition-duration: 0.01ms !important;
         }
       }
     </style>
   </head>
   <body>
-    <div class="app-shell">
-      <!-- Left Navigation Rail -->
-      <aside class="sidebar">
-        <div>
-          <div class="brand">
-            <div class="brand-mark" aria-hidden="true">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path d="M12 3L4 20h3.5l1.6-3.8h5.8L16.5 20H20L12 3z" />
-                <path d="M9.8 13.2L12 8l2.2 5.2" />
-              </svg>
-            </div>
-            <div>
-              <div class="brand-title">ALOE Gateway</div>
-              <div class="brand-sub">15-dim router · x402</div>
-            </div>
-          </div>
-
-          <nav class="nav-list" aria-label="Workspace navigation">
-            <button
-              class="nav-btn active"
-              data-view="playground"
-              onclick="switchView('playground', this)"
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-              </svg>
-              <span>Playground</span>
-            </button>
-            <button class="nav-btn" data-view="keys" onclick="switchView('keys', this)">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <path
-                  d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"
-                />
-              </svg>
-              <span>API Keys &amp; Policy</span>
-            </button>
-            <button class="nav-btn" data-view="models" onclick="switchView('models', this)">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <rect x="3" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="3" width="7" height="7" rx="1" />
-                <rect x="14" y="14" width="7" height="7" rx="1" />
-                <rect x="3" y="14" width="7" height="7" rx="1" />
-              </svg>
-              <span>Models &amp; Pricing</span>
-            </button>
-            <button class="nav-btn" data-view="docs" onclick="switchView('docs', this)">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="16 18 22 12 16 6" />
-                <polyline points="8 6 2 12 8 18" />
-              </svg>
-              <span>Endpoints &amp; Logs</span>
-            </button>
-          </nav>
-        </div>
-
-        <div class="sidebar-footer">
-          <div class="sys-row">
-            <span
-              ><span class="status-dot" id="runtime-dot"></span
-              ><span id="runtime-label">Connecting</span></span
-            >
-            <span class="num" id="models-count-badge">--</span>
-          </div>
-          <div class="sys-row">
-            <span>Wallet</span>
-            <span class="num" id="wallet-short">Free tier</span>
-          </div>
-          <div class="sys-row">
-            <span>BYOK Keys</span>
-            <span class="num" id="keys-active-count">0 active</span>
-          </div>
-          <button
-            class="btn-ghost"
-            style="width: 100%; justify-content: center; margin-top: 4px"
-            onclick="resetSessionStats()"
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="wordmark">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
           >
-            Reset Session Metrics
-          </button>
+            <path d="M12 3L4 20h3.5l1.6-3.8h5.8L16.5 20H20L12 3z" />
+            <path d="M9.8 13.2L12 8l2.2 5.2" />
+          </svg>
+          <span>ALOE</span>
+          <span class="wordmark-sub">/ Router Console</span>
         </div>
-      </aside>
 
-      <!-- Main Column -->
-      <div class="main">
-        <!-- Top Telemetry Strip -->
-        <header class="telemetry-bar">
-          <div class="kpi-strip">
-            <div class="kpi-item">
-              <span class="kpi-label">Session Tokens</span>
-              <span class="kpi-value num" id="kpi-tokens"
-                >0
-                <span style="color: var(--text-muted); font-weight: 400">(0 in / 0 out)</span></span
-              >
-            </div>
-            <div class="kpi-item">
-              <span class="kpi-label">Actual Cost</span>
-              <span class="kpi-value num" id="kpi-cost">$0.00000</span>
-            </div>
-            <div class="kpi-item">
-              <span class="kpi-label">Saved vs Opus 5</span>
-              <span class="kpi-value num emerald" id="kpi-saved">$0.00000</span>
-            </div>
-            <div class="kpi-item">
-              <span class="kpi-label">Avg Router Latency</span>
-              <span class="kpi-value num" id="kpi-latency">0.00 ms</span>
-            </div>
-            <div class="kpi-item">
-              <span class="kpi-label">Requests / Cache</span>
-              <span class="kpi-value num" id="kpi-requests">0 / 0 hits</span>
-            </div>
-          </div>
-          <div class="topbar-actions">
-            <span class="tag" id="policy-pill">portfolio · auto</span>
-          </div>
-        </header>
+        <nav class="nav-tabs" aria-label="Primary navigation">
+          <button
+            type="button"
+            class="nav-tab active"
+            data-view="playground"
+            onclick="switchView('playground', this)"
+          >
+            Workbench
+          </button>
+          <button
+            type="button"
+            class="nav-tab"
+            data-view="models"
+            onclick="switchView('models', this)"
+          >
+            Models &amp; Pricing
+          </button>
+          <button type="button" class="nav-tab" data-view="keys" onclick="switchView('keys', this)">
+            API Keys &amp; Policy
+          </button>
+          <button type="button" class="nav-tab" data-view="docs" onclick="switchView('docs', this)">
+            API &amp; Logs
+          </button>
+        </nav>
+      </div>
 
-        <main class="workspace">
-          <!-- VIEW 1: PLAYGROUND -->
-          <section id="view-playground" class="view active">
-            <div class="workbench">
-              <!-- Left Request Pane -->
-              <div class="pane-left">
-                <div class="pane-header">
-                  <span class="pane-title">Request Workbench</span>
-                  <span class="tag ok">OpenAI Compatible</span>
-                </div>
+      <div class="topbar-right">
+        <span class="runtime-readout">
+          <span id="runtime-label">Connecting</span>
+          <span>·</span>
+          <span id="models-count-badge">-- models</span>
+          <span>·</span>
+          <span id="keys-active-count">0 BYOK</span>
+        </span>
+        <button
+          type="button"
+          class="theme-btn"
+          onclick="toggleTheme()"
+          aria-label="Toggle color theme"
+        >
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </header>
 
-                <div class="field">
-                  <label>Routing Profile</label>
-                  <div class="segmented" role="group" aria-label="Routing Profile">
-                    <button
-                      type="button"
-                      class="seg-btn active"
-                      data-profile="auto"
-                      onclick="selectProfile('auto', this)"
-                    >
-                      auto
-                    </button>
-                    <button
-                      type="button"
-                      class="seg-btn"
-                      data-profile="free"
-                      onclick="selectProfile('free', this)"
-                    >
-                      free
-                    </button>
-                    <button
-                      type="button"
-                      class="seg-btn"
-                      data-profile="eco"
-                      onclick="selectProfile('eco', this)"
-                    >
-                      eco
-                    </button>
-                    <button
-                      type="button"
-                      class="seg-btn"
-                      data-profile="premium"
-                      onclick="selectProfile('premium', this)"
-                    >
-                      premium
-                    </button>
-                    <button
-                      type="button"
-                      class="seg-btn"
-                      data-profile="explicit"
-                      onclick="selectProfile('explicit', this)"
-                    >
-                      pin
-                    </button>
-                  </div>
-                </div>
-
-                <div class="field" id="explicit-model-wrap" style="display: none">
-                  <label for="explicit-model">Pinned Model ID</label>
-                  <select id="explicit-model" class="select"></select>
-                </div>
-
-                <div class="field-row-3">
-                  <div class="field">
-                    <label for="exec-mode">Execution Path</label>
-                    <select id="exec-mode" class="select" onchange="persistPolicyFromQuickBar()">
-                      <option value="auto">Auto (BYOK → ALOE)</option>
-                      <option value="aloe_proxy">ALOE Free / x402</option>
-                      <option value="byok_only">BYOK Keys Only</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="max-tokens">Max Tokens</label>
-                    <input
-                      id="max-tokens"
-                      class="input num"
-                      type="number"
-                      value="256"
-                      min="16"
-                      max="8192"
-                    />
-                  </div>
-                  <div class="field">
-                    <label for="temperature">Temp</label>
-                    <input
-                      id="temperature"
-                      class="input num"
-                      type="number"
-                      value="0.7"
-                      min="0"
-                      max="2"
-                      step="0.1"
-                    />
-                  </div>
-                </div>
-
-                <div class="field">
-                  <label for="system-prompt">System Prompt (optional)</label>
-                  <input
-                    id="system-prompt"
-                    class="input"
-                    type="text"
-                    placeholder="e.g., Respond concisely in 2 sentences."
-                  />
-                </div>
-
-                <div class="field">
-                  <label>Prompt</label>
-                  <div class="preset-row">
-                    <button type="button" class="chip" onclick="setPreset('simple')">
-                      Simple chat
-                    </button>
-                    <button type="button" class="chip" onclick="setPreset('code')">
-                      Rust systems code
-                    </button>
-                    <button type="button" class="chip" onclick="setPreset('reasoning')">
-                      Formal math proof
-                    </button>
-                    <button type="button" class="chip" onclick="setPreset('summary')">
-                      Architecture table
-                    </button>
-                  </div>
-                  <textarea
-                    id="prompt"
-                    class="textarea"
-                    placeholder="Enter a prompt to score across 15 dimensions..."
-                  >
-Implement a thread-safe LRU cache in TypeScript with O(1) get and put operations.</textarea>
-                </div>
-
-                <label class="toggle-line">
-                  <input type="checkbox" id="dry-run" />
-                  <span>Dry-run local router only (inspect decision without upstream call)</span>
-                </label>
-
-                <button type="button" class="btn-primary" id="send-btn" onclick="sendRequest()">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.4"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <line x1="22" y1="2" x2="11" y2="13" />
-                    <polygon points="22 2 15 22 11 13 2 9 22 2" />
-                  </svg>
-                  <span>Route &amp; Execute</span>
-                </button>
-              </div>
-
-              <!-- Right Telemetry & Response Pane -->
-              <div class="pane-right">
-                <div class="pane-header">
-                  <span class="pane-title">Routing Decision &amp; Token Ledger</span>
-                  <span class="tag" id="res-status-badge">Ready</span>
-                </div>
-
-                <div id="empty-state" class="empty-hint">
-                  Send a prompt to inspect ALOE's sub-millisecond classification, selected model,
-                  token breakdown, and cost delta against Claude Opus 5.
-                </div>
-
-                <div id="result-area" style="display: none; flex-direction: column; gap: 14px">
-                  <!-- Pipeline Strip -->
-                  <div class="pipeline">
-                    <div class="pipe-step">
-                      <div class="pipe-k">1. Scorer</div>
-                      <div class="pipe-v num" id="pipe-scorer">0.00 ms</div>
-                    </div>
-                    <div class="pipe-step">
-                      <div class="pipe-k">2. Tier / Conf</div>
-                      <div class="pipe-v num" id="pipe-tier">-</div>
-                    </div>
-                    <div class="pipe-step">
-                      <div class="pipe-k">3. Served Model</div>
-                      <div class="pipe-v" id="pipe-model">-</div>
-                    </div>
-                    <div class="pipe-step">
-                      <div class="pipe-k">4. Execution</div>
-                      <div class="pipe-v" id="pipe-exec">-</div>
-                    </div>
-                  </div>
-
-                  <!-- Hairline Token & Cost Ledger -->
-                  <table class="ledger">
-                    <thead>
-                      <tr>
-                        <th>Input Tokens</th>
-                        <th>Output Tokens</th>
-                        <th>Total Tokens</th>
-                        <th>Context Usage</th>
-                        <th>Request Cost</th>
-                        <th>Saved vs Opus 5</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td class="num" id="tok-in">0</td>
-                        <td class="num" id="tok-out">0</td>
-                        <td class="num" id="tok-total">0</td>
-                        <td class="num" id="tok-ctx">-</td>
-                        <td class="num" style="color: var(--accent)" id="tok-cost">$0.00000</td>
-                        <td class="num" style="color: var(--accent)" id="tok-save">0%</td>
-                      </tr>
-                      <tr>
-                        <td
-                          colspan="2"
-                          class="mono"
-                          style="font-size: 11.5px; color: var(--text-muted)"
-                        >
-                          Upstream:
-                          <span id="lat-up" class="num" style="color: var(--text)">0 ms</span>
-                        </td>
-                        <td
-                          colspan="2"
-                          class="mono"
-                          style="font-size: 11.5px; color: var(--text-muted)"
-                        >
-                          Token source: <span id="tok-src" style="color: var(--text)">-</span>
-                        </td>
-                        <td
-                          colspan="2"
-                          class="mono"
-                          style="font-size: 11.5px; color: var(--text-muted)"
-                        >
-                          Rate/1M:
-                          <span id="tok-rate" class="num" style="color: var(--text)">$0 / $0</span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-
-                  <div>
-                    <div class="pane-header" style="margin-bottom: 6px">
-                      <span class="pane-title">Completion Output</span>
-                      <div style="display: flex; gap: 6px; align-items: center">
-                        <span class="tag warn" id="res-cache" style="display: none"
-                          >CACHE HIT · $0</span
-                        >
-                        <button type="button" class="btn-ghost" onclick="copyOutput()">Copy</button>
-                      </div>
-                    </div>
-                    <div class="output-box" id="res-output"></div>
-                  </div>
-
-                  <div>
-                    <div class="pane-header" style="margin-bottom: 6px">
-                      <span class="pane-title">15-Dimension Classifier &amp; Fallback Chain</span>
-                    </div>
-                    <div class="telemetry-log" id="res-telemetry"></div>
-                    <div
-                      class="preset-row"
-                      id="res-candidates"
-                      style="margin-top: 8px; margin-bottom: 0"
-                    ></div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <!-- VIEW 2: API KEYS & POLICY -->
-          <section id="view-keys" class="view">
-            <div class="section-panel">
-              <div class="section-head">
-                <div>
-                  <h2>Provider API Keys (BYOK)</h2>
-                  <p>
-                    Keys are stored in your browser's local storage and forwarded per request over
-                    HTTPS so stateless deployments (including Vercel) stay persistent across cold
-                    starts. Leave empty to use ALOE's free-model cascade or x402 wallet.
-                  </p>
-                </div>
-                <span class="tag ok" id="keys-banner">Stateless-ready</span>
-              </div>
-
-              <div class="data-table-wrap">
-                <table class="keys-table">
-                  <thead>
-                    <tr>
-                      <th>Provider</th>
-                      <th>Status</th>
-                      <th>API Key</th>
-                      <th style="width: 170px">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="keys-tbody"></tbody>
-                </table>
-              </div>
+    <main class="main-wrap">
+      <!-- VIEW 1: WORKBENCH -->
+      <section id="view-playground" class="view active">
+        <div class="workbench">
+          <!-- Left: Request Parameters -->
+          <div class="wb-left">
+            <div class="row-between">
+              <span class="section-kicker">Request</span>
+              <span class="mono" style="font-size: 11.5px; color: var(--ink-3)" id="policy-pill">
+                portfolio · auto
+              </span>
             </div>
 
-            <div class="section-panel">
-              <div class="section-head">
-                <div>
-                  <h2>Routing &amp; Cost Policy</h2>
-                  <p>
-                    Configure the default local router strategy, fallback exclusions, and response
-                    caching.
-                  </p>
-                </div>
-              </div>
-
-              <div class="field-row-3" style="margin-bottom: 12px">
-                <div class="field">
-                  <label for="cfg-strategy">Scorer Strategy</label>
-                  <select id="cfg-strategy" class="select">
-                    <option value="portfolio">portfolio (15-dim quality/cost)</option>
-                    <option value="rules">rules (deterministic tier)</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="cfg-mode">Default Execution Mode</label>
-                  <select id="cfg-mode" class="select">
-                    <option value="auto">Auto (BYOK if set, else ALOE)</option>
-                    <option value="aloe_proxy">ALOE Free / x402 Only</option>
-                    <option value="byok_only">BYOK Keys Only</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="cfg-cache">Response Cache</label>
-                  <select id="cfg-cache" class="select">
-                    <option value="true">Enabled ($0 repeat hits)</option>
-                    <option value="false">Disabled</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="field" style="margin-bottom: 14px">
-                <label for="cfg-excluded"
-                  >Excluded Models (comma-separated, e.g. free/gpt-oss-120b, openai/gpt-4o)</label
+            <div class="field">
+              <label>Routing Profile</label>
+              <div class="profile-bar" role="group" aria-label="Routing profile">
+                <button
+                  type="button"
+                  class="profile-btn active"
+                  data-profile="auto"
+                  onclick="selectProfile('auto', this)"
                 >
-                <input
-                  id="cfg-excluded"
-                  class="input mono"
-                  type="text"
-                  placeholder="free/gpt-oss-120b"
-                />
-              </div>
-
-              <div style="display: flex; gap: 10px; flex-wrap: wrap">
-                <button type="button" class="btn-primary" onclick="saveRoutingSettings()">
-                  Save Routing Policy
+                  auto
                 </button>
-                <button type="button" class="btn-ghost" onclick="clearCache()">
-                  Clear Server Cache
+                <button
+                  type="button"
+                  class="profile-btn"
+                  data-profile="free"
+                  onclick="selectProfile('free', this)"
+                >
+                  free
+                </button>
+                <button
+                  type="button"
+                  class="profile-btn"
+                  data-profile="eco"
+                  onclick="selectProfile('eco', this)"
+                >
+                  eco
+                </button>
+                <button
+                  type="button"
+                  class="profile-btn"
+                  data-profile="premium"
+                  onclick="selectProfile('premium', this)"
+                >
+                  premium
+                </button>
+                <button
+                  type="button"
+                  class="profile-btn"
+                  data-profile="explicit"
+                  onclick="selectProfile('explicit', this)"
+                >
+                  pin
                 </button>
               </div>
             </div>
-          </section>
 
-          <!-- VIEW 3: MODELS CATALOG -->
-          <section id="view-models" class="view">
-            <div class="section-panel">
-              <div class="section-head">
-                <div>
-                  <h2>Model Catalog &amp; Token Pricing</h2>
-                  <p>
-                    Live pricing and capability metadata used by ALOE's local 15-dimension router.
-                  </p>
-                </div>
-                <span class="tag" id="models-badge">0 models</span>
-              </div>
+            <div class="field" id="explicit-model-wrap" style="display: none">
+              <label for="explicit-model">Pinned Model</label>
+              <select id="explicit-model" class="select mono"></select>
+            </div>
 
-              <div class="field-row-2" style="margin-bottom: 12px">
-                <input
-                  id="model-search"
-                  class="input"
-                  type="text"
-                  placeholder="Filter by model ID or provider (e.g. free, claude, gemini, deepseek)..."
-                  oninput="renderModelsTable()"
-                />
-                <select id="model-filter" class="select" onchange="renderModelsTable()">
-                  <option value="all">All Models</option>
-                  <option value="free">Free ($0) Tier Only</option>
-                  <option value="byok">BYOK Key Configured</option>
-                  <option value="reasoning">Reasoning Capable</option>
-                  <option value="vision">Vision Capable</option>
-                  <option value="tools">Tool Calling</option>
+            <div class="grid-3">
+              <div class="field">
+                <label for="exec-mode">Execution Path</label>
+                <select id="exec-mode" class="select" onchange="persistPolicyFromQuickBar()">
+                  <option value="auto">Auto (BYOK then ALOE)</option>
+                  <option value="aloe_proxy">ALOE Free / x402</option>
+                  <option value="byok_only">BYOK Keys Only</option>
                 </select>
               </div>
-
-              <div class="data-table-wrap" style="max-height: 580px; overflow-y: auto">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Model ID</th>
-                      <th>Provider</th>
-                      <th>Input $/1M</th>
-                      <th>Output $/1M</th>
-                      <th>Context</th>
-                      <th>Capabilities</th>
-                      <th>Execution</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody id="models-tbody"></tbody>
-                </table>
+              <div class="field">
+                <label for="max-tokens">Max Tokens</label>
+                <input
+                  id="max-tokens"
+                  class="input num"
+                  type="number"
+                  value="256"
+                  min="16"
+                  max="8192"
+                />
+              </div>
+              <div class="field">
+                <label for="temperature">Temperature</label>
+                <input
+                  id="temperature"
+                  class="input num"
+                  type="number"
+                  value="0.7"
+                  min="0"
+                  max="2"
+                  step="0.1"
+                />
               </div>
             </div>
-          </section>
 
-          <!-- VIEW 4: ENDPOINTS & LOGS -->
-          <section id="view-docs" class="view">
-            <div class="section-panel">
-              <div class="section-head">
-                <div>
-                  <h2>OpenAI-Compatible API Endpoints</h2>
-                  <p>
-                    Use this deployment or the standalone local CLI proxy directly from any OpenAI
-                    SDK client.
-                  </p>
+            <div class="field">
+              <label for="system-prompt">System Instruction (optional)</label>
+              <input
+                id="system-prompt"
+                class="input"
+                type="text"
+                placeholder="e.g., Answer concisely in 2 sentences."
+              />
+            </div>
+
+            <div class="field">
+              <div class="row-between" style="margin-bottom: 5px">
+                <label for="prompt" style="margin-bottom: 0">Prompt</label>
+                <div class="preset-links">
+                  <button type="button" class="link-btn" onclick="setPreset('simple')">
+                    Simple chat
+                  </button>
+                  <button type="button" class="link-btn" onclick="setPreset('code')">
+                    Rust code
+                  </button>
+                  <button type="button" class="link-btn" onclick="setPreset('reasoning')">
+                    Math proof
+                  </button>
+                  <button type="button" class="link-btn" onclick="setPreset('summary')">
+                    Architecture
+                  </button>
                 </div>
               </div>
-              <div class="field-row-2">
-                <div class="field">
-                  <label>cURL (This Deployment / Vercel Endpoint)</label>
-                  <pre class="code-block" id="curl-snippet"></pre>
+              <textarea
+                id="prompt"
+                class="textarea"
+                placeholder="Enter a prompt to route across ALOE's 15-dimension scorer..."
+              ></textarea>
+            </div>
+
+            <div class="wb-actions">
+              <label class="check-label">
+                <input type="checkbox" id="dry-run" />
+                <span>Dry-run router only</span>
+              </label>
+
+              <button type="button" class="btn-run" id="send-btn" onclick="sendRequest()">
+                <span>Run Request</span>
+                <span class="mono" style="font-size: 11px; opacity: 0.7">Ctrl+↵</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Inspector & Completion -->
+          <div class="wb-right">
+            <div class="row-between">
+              <span class="section-kicker">Routing &amp; Token Telemetry</span>
+              <span class="status-pill" id="res-status-badge">Ready</span>
+            </div>
+
+            <div id="empty-state" class="empty-copy">
+              Run a prompt on the left to inspect ALOE's local 15-dimension complexity
+              classification, selected model, token breakdown, and cost difference versus Claude
+              Opus 5.
+            </div>
+
+            <div id="loading-skel" class="skeleton" aria-busy="true" aria-label="Executing request">
+              <div class="skel-line" style="width: 42%"></div>
+              <div class="skel-line" style="width: 88%"></div>
+              <div class="skel-line" style="width: 74%"></div>
+              <div class="skel-line" style="width: 60%"></div>
+            </div>
+
+            <div id="result-area" style="display: none; flex-direction: column; gap: 14px">
+              <div class="result-header">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+                  <span class="served-model-title" id="res-model">-</span>
+                  <span class="status-pill ok" id="res-tier">-</span>
+                  <span class="status-pill" id="res-exec">-</span>
+                  <span class="status-pill warn" id="res-cache" style="display: none"
+                    >CACHE HIT</span
+                  >
                 </div>
-                <div class="field">
-                  <label>Python OpenAI SDK (Local Proxy :8402)</label>
-                  <pre class="code-block">
+                <button type="button" class="btn-outline" onclick="copyOutput()">
+                  Copy output
+                </button>
+              </div>
+
+              <div class="spec-grid">
+                <div class="spec-cell">
+                  <div class="spec-k">Input</div>
+                  <div class="spec-v num" id="tok-in">0</div>
+                </div>
+                <div class="spec-cell">
+                  <div class="spec-k">Output</div>
+                  <div class="spec-v num" id="tok-out">0</div>
+                </div>
+                <div class="spec-cell">
+                  <div class="spec-k">Total</div>
+                  <div class="spec-v num" id="tok-total">0</div>
+                </div>
+                <div class="spec-cell">
+                  <div class="spec-k">Context</div>
+                  <div class="spec-v num" id="tok-ctx">-</div>
+                </div>
+                <div class="spec-cell">
+                  <div class="spec-k">Cost</div>
+                  <div class="spec-v num positive" id="tok-cost">$0.00000</div>
+                </div>
+                <div class="spec-cell">
+                  <div class="spec-k">Saved</div>
+                  <div class="spec-v num positive" id="tok-save">0%</div>
+                </div>
+              </div>
+
+              <div class="sub-telemetry">
+                <span>Scorer: <strong id="pipe-scorer">0 ms</strong></span>
+                <span>Upstream: <strong id="lat-up">0 ms</strong></span>
+                <span>Rate/1M: <strong id="tok-rate">$0 / $0</strong></span>
+                <span>Tokens: <strong id="tok-src">-</strong></span>
+              </div>
+
+              <div class="completion-body" id="res-output"></div>
+
+              <details class="trace-box">
+                <summary>Classifier trace &amp; fallback order</summary>
+                <pre class="trace-pre" id="res-telemetry"></pre>
+              </details>
+            </div>
+
+            <footer class="session-footer">
+              <span id="session-summary">
+                Session: 0 req · 0 tokens (0 in / 0 out) · $0.00000 cost · $0.00000 saved
+              </span>
+              <button type="button" class="link-btn" onclick="resetSessionStats()">
+                Reset session
+              </button>
+            </footer>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: MODELS & PRICING -->
+      <section id="view-models" class="view">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1>Models &amp; Token Pricing</h1>
+              <p>Live pricing and capabilities indexed by ALOE's local 15-dimension router.</p>
+            </div>
+            <span class="status-pill" id="models-badge">0 models</span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 14px">
+            <input
+              id="model-search"
+              class="input"
+              type="text"
+              placeholder="Search model or provider (e.g. free, claude, gemini, deepseek)..."
+              oninput="renderModelsTable()"
+            />
+            <select id="model-filter" class="select" onchange="renderModelsTable()">
+              <option value="all">All Models</option>
+              <option value="free">Free ($0) Tier Only</option>
+              <option value="byok">BYOK Key Configured</option>
+              <option value="reasoning">Reasoning Capable</option>
+              <option value="vision">Vision Capable</option>
+              <option value="tools">Tool Calling</option>
+            </select>
+          </div>
+
+          <div class="table-frame" style="max-height: 620px; overflow-y: auto">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Model ID</th>
+                  <th>Provider</th>
+                  <th>Input $/1M</th>
+                  <th>Output $/1M</th>
+                  <th>Context</th>
+                  <th>Capabilities</th>
+                  <th>Execution</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="models-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: API KEYS & POLICY -->
+      <section id="view-keys" class="view">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1>API Keys &amp; Routing Policy</h1>
+              <p>
+                Keys stay in your browser's localStorage and are sent per request via HTTPS so
+                stateless deployments (including Vercel) persist across cold starts. Leave blank to
+                route via ALOE's free-tier cascade or x402 wallet.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-frame">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Status</th>
+                  <th>API Key</th>
+                  <th style="width: 170px">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="policy-section">
+            <h2 style="font-size: 15px; margin-bottom: 12px">Routing &amp; Cost Policy</h2>
+            <div class="grid-3" style="margin-bottom: 12px">
+              <div class="field">
+                <label for="cfg-strategy">Scorer Strategy</label>
+                <select id="cfg-strategy" class="select">
+                  <option value="portfolio">portfolio (15-dim quality/cost)</option>
+                  <option value="rules">rules (deterministic tier)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfg-mode">Default Execution Mode</label>
+                <select id="cfg-mode" class="select">
+                  <option value="auto">Auto (BYOK if set, else ALOE)</option>
+                  <option value="aloe_proxy">ALOE Free / x402 Only</option>
+                  <option value="byok_only">BYOK Keys Only</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="cfg-cache">Response Cache</label>
+                <select id="cfg-cache" class="select">
+                  <option value="true">Enabled ($0 repeat hits)</option>
+                  <option value="false">Disabled</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom: 14px">
+              <label for="cfg-excluded"
+                >Excluded Models (comma-separated, e.g. free/gpt-oss-120b, openai/gpt-4o)</label
+              >
+              <input
+                id="cfg-excluded"
+                class="input mono"
+                type="text"
+                placeholder="free/gpt-oss-120b"
+              />
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap">
+              <button type="button" class="btn-run" onclick="saveRoutingSettings()">
+                Save Policy
+              </button>
+              <button type="button" class="btn-outline" onclick="clearCache()">
+                Clear Server Cache
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: API & LOGS -->
+      <section id="view-docs" class="view">
+        <div class="page-container">
+          <div class="page-header">
+            <div>
+              <h1>API Endpoints &amp; Request Logs</h1>
+              <p>OpenAI-compatible routes exposed by this deployment and the local CLI proxy.</p>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom: 24px">
+            <div class="field">
+              <label>cURL (This Deployment)</label>
+              <pre class="code-pre" id="curl-snippet"></pre>
+            </div>
+            <div class="field">
+              <label>Python OpenAI SDK (Local Proxy :8402)</label>
+              <pre class="code-pre">
 from openai import OpenAI
 
 client = OpenAI(base_url="http://localhost:8402/v1", api_key="x402")
@@ -1454,57 +1285,58 @@ resp = client.chat.completions.create(
     messages=[{"role": "user", "content": "Hello!"}]
 )
 print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
-                </div>
-              </div>
             </div>
+          </div>
 
-            <div class="section-panel">
-              <div class="section-head">
-                <div>
-                  <h2>Session Request Ledger</h2>
-                  <p>
-                    Recent routed calls with token counts, cost vs baseline, and latency breakdown.
-                  </p>
-                </div>
-                <button type="button" class="btn-ghost" onclick="renderLogsTable()">Refresh</button>
-              </div>
+          <div class="row-between" style="margin-bottom: 10px">
+            <h2 style="font-size: 15px">Session Request Ledger</h2>
+            <button type="button" class="btn-outline" onclick="renderLogsTable()">Refresh</button>
+          </div>
 
-              <div class="data-table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Profile / Tier</th>
-                      <th>Model</th>
-                      <th>Path</th>
-                      <th>Tokens (In / Out / Total)</th>
-                      <th>Cost / Saved</th>
-                      <th>Latency (Route / Total)</th>
-                    </tr>
-                  </thead>
-                  <tbody id="logs-tbody">
-                    <tr>
-                      <td colspan="6" style="color: var(--text-muted)">
-                        No requests recorded yet.
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </section>
-        </main>
-      </div>
-    </div>
+          <div class="table-frame">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Profile / Tier</th>
+                  <th>Model</th>
+                  <th>Path</th>
+                  <th>Tokens (In / Out / Total)</th>
+                  <th>Cost / Saved</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="logs-tbody">
+                <tr>
+                  <td colspan="6" style="color: var(--ink-3)">No requests recorded yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
 
     <script>
       const LS_KEYS = "aloe_byok_keys_v1";
       const LS_POLICY = "aloe_routing_policy_v1";
       const LS_SESSION = "aloe_session_v1";
+      const LS_THEME = "aloe_theme_v1";
 
       let currentProfile = "auto";
       let cachedModels = [];
       let cachedProviders = [];
       let lastResponseText = "";
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute("data-theme", theme);
+        document.getElementById("theme-label").innerText = theme === "dark" ? "Light" : "Dark";
+        localStorage.setItem(LS_THEME, theme);
+      }
+
+      function toggleTheme() {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      }
 
       function loadStoredKeys() {
         try {
@@ -1593,7 +1425,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
 
       function switchView(id, btn) {
         document.querySelectorAll(".view").forEach((el) => el.classList.remove("active"));
-        document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+        document.querySelectorAll(".nav-tab").forEach((el) => el.classList.remove("active"));
         document.getElementById("view-" + id).classList.add("active");
         if (btn) btn.classList.add("active");
         if (id === "models" && cachedModels.length === 0) loadModels();
@@ -1602,7 +1434,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
 
       function selectProfile(profile, btn) {
         currentProfile = profile;
-        document.querySelectorAll(".seg-btn").forEach((el) => el.classList.remove("active"));
+        document.querySelectorAll(".profile-btn").forEach((el) => el.classList.remove("active"));
         if (btn) btn.classList.add("active");
         document.getElementById("explicit-model-wrap").style.display =
           profile === "explicit" ? "block" : "none";
@@ -1624,16 +1456,10 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
         }
       }
 
-      function updateTopStrip() {
+      function updateSessionFooter() {
         const { totals } = loadSessionState();
-        const avgMs = totals.requests > 0 ? totals.totalRoutingMs / totals.requests : 0;
-        document.getElementById("kpi-tokens").innerHTML =
-          `${totals.totalTokens.toLocaleString()} <span style="color: var(--text-muted); font-weight: 400">(${totals.inputTokens.toLocaleString()} in / ${totals.outputTokens.toLocaleString()} out)</span>`;
-        document.getElementById("kpi-cost").innerText = `$${totals.actualCostUsd.toFixed(5)}`;
-        document.getElementById("kpi-saved").innerText = `$${totals.savedUsd.toFixed(5)}`;
-        document.getElementById("kpi-latency").innerText = `${avgMs.toFixed(2)} ms`;
-        document.getElementById("kpi-requests").innerText =
-          `${totals.requests} / ${totals.cacheHits} hits`;
+        document.getElementById("session-summary").innerText =
+          `Session: ${totals.requests} req · ${totals.totalTokens.toLocaleString()} tokens (${totals.inputTokens.toLocaleString()} in / ${totals.outputTokens.toLocaleString()} out) · $${totals.actualCostUsd.toFixed(5)} cost · $${totals.savedUsd.toFixed(5)} saved · ${totals.cacheHits} cache hits`;
       }
 
       function syncPolicyInputs() {
@@ -1694,7 +1520,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
           },
           logs: [],
         });
-        updateTopStrip();
+        updateSessionFooter();
         renderLogsTable();
       }
 
@@ -1715,7 +1541,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
               <tr>
                 <td><strong>${p.name}</strong></td>
                 <td>
-                  <span class="tag ${isSet ? "ok" : ""}">
+                  <span class="status-pill ${isSet ? "ok" : ""}">
                     ${isSet ? `Active (${masked})` : "Not configured"}
                   </span>
                 </td>
@@ -1723,8 +1549,8 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
                   <input id="key-input-${p.id}" class="input mono" type="password" placeholder="${p.placeholder}" autocomplete="off" />
                 </td>
                 <td>
-                  <div class="key-controls">
-                    <button type="button" class="btn-ghost" onclick="saveKey('${p.id}')">Save</button>
+                  <div style="display: flex; gap: 6px">
+                    <button type="button" class="btn-outline" onclick="saveKey('${p.id}')">Save</button>
                     ${isSet ? `<button type="button" class="btn-danger" onclick="deleteKey('${p.id}')">Clear</button>` : ""}
                   </div>
                 </td>
@@ -1733,7 +1559,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
           })
           .join("");
 
-        document.getElementById("keys-active-count").innerText = `${activeCount} active`;
+        document.getElementById("keys-active-count").innerText = `${activeCount} BYOK`;
       }
 
       async function saveKey(provider) {
@@ -1773,21 +1599,13 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
         cachedProviders = data.providers || [];
         renderKeysTable(cachedProviders);
 
-        const dot = document.getElementById("runtime-dot");
         const lbl = document.getElementById("runtime-label");
         if (data.proxy?.running) {
-          dot.classList.remove("warn");
           lbl.innerText = `Proxy :${data.proxy.port}`;
         } else {
-          dot.classList.remove("warn");
-          lbl.innerText = data.runtime === "vercel" ? "Vercel Edge/Fn" : "Serverless Gateway";
+          lbl.innerText = data.runtime === "vercel" ? "Vercel Serverless" : "Gateway";
         }
-
         document.getElementById("models-count-badge").innerText = `${data.modelCount} models`;
-        const w = data.proxy?.wallet
-          ? `${data.proxy.wallet.slice(0, 6)}…${data.proxy.wallet.slice(-4)}`
-          : "Free cascade";
-        document.getElementById("wallet-short").innerText = w;
       }
 
       async function loadModels() {
@@ -1841,23 +1659,23 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
               .filter(Boolean)
               .join(", ");
             const execTag = m.isFree
-              ? `<span class="tag ok">FREE ($0)</span>`
+              ? `<span class="status-pill ok">FREE ($0)</span>`
               : m.byokConfigured
-                ? `<span class="tag ok">BYOK Ready</span>`
-                : `<span class="tag">x402 USDC</span>`;
+                ? `<span class="status-pill ok">BYOK Ready</span>`
+                : `<span class="status-pill">x402 USDC</span>`;
             return `
               <tr>
-                <td class="mono">${m.id} ${m.excluded ? '<span class="tag err">EXCLUDED</span>' : ""}</td>
+                <td class="mono">${m.id} ${m.excluded ? '<span class="status-pill err">EXCLUDED</span>' : ""}</td>
                 <td>${m.provider}</td>
                 <td class="num">$${m.inputPrice}</td>
                 <td class="num">$${m.outputPrice}</td>
                 <td class="num">${Math.round((m.contextWindow || 0) / 1000)}K</td>
-                <td style="color: var(--text-secondary)">${caps || "chat"}</td>
+                <td style="color: var(--ink-2)">${caps || "chat"}</td>
                 <td>${execTag}</td>
                 <td>
                   <div style="display: flex; gap: 6px">
-                    <button type="button" class="chip" onclick="pinModel('${m.id}')">Test</button>
-                    <button type="button" class="chip" onclick="toggleExclude('${m.id}')">${m.excluded ? "Unblock" : "Exclude"}</button>
+                    <button type="button" class="btn-outline" onclick="pinModel('${m.id}')">Pin</button>
+                    <button type="button" class="btn-outline" onclick="toggleExclude('${m.id}')">${m.excluded ? "Unblock" : "Exclude"}</button>
                   </div>
                 </td>
               </tr>
@@ -1867,10 +1685,10 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
       }
 
       function pinModel(modelId) {
-        const pinBtn = document.querySelector('.seg-btn[data-profile="explicit"]');
+        const pinBtn = document.querySelector('.profile-btn[data-profile="explicit"]');
         selectProfile("explicit", pinBtn);
         document.getElementById("explicit-model").value = modelId;
-        const navBtn = document.querySelector('.nav-btn[data-view="playground"]');
+        const navBtn = document.querySelector('.nav-tab[data-view="playground"]');
         switchView("playground", navBtn);
       }
 
@@ -1907,7 +1725,11 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
 
         const btn = document.getElementById("send-btn");
         btn.disabled = true;
-        btn.querySelector("span").innerText = dryRun ? "Scoring..." : "Routing & Executing...";
+        document.getElementById("empty-state").style.display = "none";
+        document.getElementById("result-area").style.display = "none";
+        document.getElementById("loading-skel").style.display = "flex";
+        document.getElementById("res-status-badge").className = "status-pill";
+        document.getElementById("res-status-badge").innerText = "Running...";
 
         try {
           const res = await fetch("/api/route", {
@@ -1930,12 +1752,15 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
           const data = await res.json();
           recordRequestInSession(data);
           renderResult(data, res.status);
-          updateTopStrip();
+          updateSessionFooter();
         } catch (err) {
-          alert("Request failed: " + err.message);
+          document.getElementById("loading-skel").style.display = "none";
+          document.getElementById("result-area").style.display = "flex";
+          document.getElementById("res-status-badge").className = "status-pill err";
+          document.getElementById("res-status-badge").innerText = "Network Error";
+          document.getElementById("res-output").innerText = err.message;
         } finally {
           btn.disabled = false;
-          btn.querySelector("span").innerText = "Route & Execute";
         }
       }
 
@@ -1957,19 +1782,19 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
       }
 
       function renderResult(data, httpStatus) {
+        document.getElementById("loading-skel").style.display = "none";
         document.getElementById("empty-state").style.display = "none";
-        const area = document.getElementById("result-area");
-        area.style.display = "flex";
+        document.getElementById("result-area").style.display = "flex";
 
         const badge = document.getElementById("res-status-badge");
-        badge.className = "tag " + (data.ok ? "ok" : "err");
-        badge.innerText = data.ok ? `HTTP ${httpStatus} OK` : `HTTP ${httpStatus} ERROR`;
+        badge.className = "status-pill " + (data.ok ? "ok" : "err");
+        badge.innerText = data.ok ? `HTTP ${httpStatus}` : `HTTP ${httpStatus} ERROR`;
 
-        document.getElementById("pipe-scorer").innerText = `${data.latency?.routingMs ?? 0} ms`;
-        document.getElementById("pipe-tier").innerText =
-          `${data.routing?.tier || "-"} · ${data.routing?.confidence ?? "-"}`;
-        document.getElementById("pipe-model").innerText = data.routing?.model || "-";
-        document.getElementById("pipe-exec").innerText = data.routing?.executionPath || "-";
+        document.getElementById("res-model").innerText = data.routing?.model || "-";
+        document.getElementById("res-tier").innerText =
+          `${data.routing?.tier || "-"} (${data.routing?.confidence ?? "-"})`;
+        document.getElementById("res-exec").innerText = data.routing?.executionPath || "-";
+        document.getElementById("res-cache").style.display = data.cacheHit ? "inline-flex" : "none";
 
         document.getElementById("tok-in").innerText = (
           data.tokens?.inputTokens ?? 0
@@ -1981,40 +1806,37 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
           data.tokens?.totalTokens ?? 0
         ).toLocaleString();
         document.getElementById("tok-ctx").innerText = data.tokens?.contextWindow
-          ? `${Math.round(data.tokens.contextWindow / 1000)}K (${data.tokens.contextUtilizationPct}%)`
+          ? `${Math.round(data.tokens.contextWindow / 1000)}K`
           : "-";
         document.getElementById("tok-cost").innerText =
           `$${(data.cost?.actualCostUsd ?? 0).toFixed(5)}`;
         document.getElementById("tok-save").innerText = `${data.cost?.savingsPct ?? 0}%`;
+
+        document.getElementById("pipe-scorer").innerText = `${data.latency?.routingMs ?? 0} ms`;
         document.getElementById("lat-up").innerText = `${data.latency?.upstreamMs ?? 0} ms`;
         document.getElementById("tok-src").innerText = data.tokens?.tokensSource || "-";
         document.getElementById("tok-rate").innerText =
           `$${data.cost?.inputPricePerM ?? 0} / $${data.cost?.outputPricePerM ?? 0}`;
-
-        document.getElementById("res-cache").style.display = data.cacheHit ? "inline-flex" : "none";
 
         const outEl = document.getElementById("res-output");
         if (data.ok) {
           const text =
             data.response?.content || data.response?.reasoningContent || "(empty response)";
           lastResponseText = text;
-          outEl.style.color = "var(--text)";
+          outEl.style.color = "var(--ink)";
           outEl.innerText = text;
         } else {
           lastResponseText = data.response?.error || data.error || "Unknown error";
-          outEl.style.color = "#fca5a5";
+          outEl.style.color = "var(--err)";
           outEl.innerText = `Upstream Error (${data.response?.status || httpStatus}): ${lastResponseText}`;
         }
 
+        const cands = (data.routing?.candidates || []).join(" -> ");
         document.getElementById("res-telemetry").innerText =
-          `Profile: ${data.routing?.profile} | Strategy: ${data.routing?.strategy}\n` +
-          `Routed: ${data.routing?.routedModel} -> Served: ${data.routing?.model}\n` +
-          `Reason: ${data.routing?.reasoning}`;
-
-        const cands = data.routing?.candidates || [];
-        document.getElementById("res-candidates").innerHTML = cands
-          .map((c, idx) => `<span class="tag">#${idx + 1} ${c}</span>`)
-          .join("");
+          `profile=${data.routing?.profile}  strategy=${data.routing?.strategy}\n` +
+          `routed=${data.routing?.routedModel}  served=${data.routing?.model}\n` +
+          `candidates=${cands}\n` +
+          `reason=${data.routing?.reasoning}`;
       }
 
       async function copyOutput() {
@@ -2027,7 +1849,7 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
         const tbody = document.getElementById("logs-tbody");
         if (!logs || logs.length === 0) {
           tbody.innerHTML =
-            '<tr><td colspan="6" style="color: var(--text-muted)">No requests recorded yet.</td></tr>';
+            '<tr><td colspan="6" style="color: var(--ink-3)">No requests recorded yet.</td></tr>';
           return;
         }
         tbody.innerHTML = logs
@@ -2057,8 +1879,21 @@ print(resp.model, resp.usage, resp.choices[0].message.content)</pre>
           `  }'`;
       }
 
+      document.getElementById("prompt").addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          sendRequest();
+        }
+      });
+
+      const savedTheme = localStorage.getItem(LS_THEME);
+      if (savedTheme === "dark" || savedTheme === "light") {
+        applyTheme(savedTheme);
+      }
+
+      setPreset("code");
       syncPolicyInputs();
-      updateTopStrip();
+      updateSessionFooter();
       initCurlSnippet();
       loadStatus();
       loadModels();
